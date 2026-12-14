@@ -29,8 +29,8 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
   },
   {
     id: 'interactive',
-    label: '互动专题',
-    subtitle: '纯静态前端构建的专题交互页面。',
+    label: '互动专题与小游戏',
+    subtitle: '纯静态前端构建的专题交互页与浏览器即玩小游戏。',
   },
 ];
 
@@ -145,7 +145,15 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/whitsats/langgraph-agent-course',
   },
 
-  // 互动专题（1）
+  // 互动专题与小游戏（2）
+  {
+    id: 'neon-rift',
+    name: '霓虹裂隙｜浏览器像素肉鸽',
+    category: 'interactive',
+    meta: 'Roguelike · 浏览器即玩',
+    summary: '浏览器直接可玩的像素风肉鸽（Roguelike）小游戏，附玩法与设定说明。',
+    pagesUrl: 'https://whitsats.github.io/neon-rift/',
+  },
   {
     id: 'changzheng-memorial',
     name: '长征纪念 · 1921—1949 大事件时间轴',

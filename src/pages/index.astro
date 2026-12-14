@@ -8,6 +8,7 @@ import { getPublicPosts } from '../utils/posts';
 
 const posts = await getPublicPosts();
 const recentProjects = [
+  PROJECTS.find((p) => p.id === 'neon-rift'),
   PROJECTS.find((p) => p.id === 'chobits-gba-zh'),
   PROJECTS.find((p) => p.id === 'chobits-ps2-port'),
   PROJECTS.find((p) => p.id === 'Project-models'),
