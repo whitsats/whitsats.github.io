@@ -150,9 +150,10 @@ export const PROJECTS: ProjectItem[] = [
     id: 'neon-rift',
     name: '霓虹裂隙｜浏览器像素肉鸽',
     category: 'interactive',
-    meta: 'Roguelike · 浏览器即玩',
-    summary: '浏览器直接可玩的像素风肉鸽（Roguelike）小游戏，附玩法与设定说明。',
+    meta: 'Roguelike · 介绍页与在线游玩',
+    summary: '六名大模型拟人主角、12 区裂隙远征与 60 层经典爬塔双模式，含 31 种可收编怪物、五大核心与 29 段演出。',
     pagesUrl: 'https://whitsats.github.io/neon-rift/',
+    repoUrl: 'https://github.com/whitsats/neon-rift',
   },
   {
     id: 'changzheng-memorial',
