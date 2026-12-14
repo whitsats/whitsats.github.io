@@ -33,7 +33,9 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
     <meta name="algolia-site-verification" content={SITE.algoliaSiteVerification} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" href="/images/avatar.png?v=2" />
+    <link rel="apple-touch-icon" href="/images/avatar.png?v=2" />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/atom.xml" />
 
     <meta property="og:type" content="website" />

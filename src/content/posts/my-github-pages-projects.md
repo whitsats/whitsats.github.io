@@ -36,6 +36,9 @@ isPage: false
 
 ### 3. 《I"s Pure》PS2 汉化 & WebGAL / 安卓移植
 
+- **综合宣传页（汉化 v7.4 + 移植 v0.8）**
+  - 收录全 16 章汉化历程、作品剧情介绍与技术文档总览。
+  - 🌐 在线宣传页：[i-s-pure-btdbrh.freebuff.site](https://i-s-pure-btdbrh.freebuff.site/)
 - **PS2 原机简体中文汉化（v7.4）**
   - 日版 `SLPM-66570`（桂正和原作《I"s》改编），在百度贴吧 IS 吧与 QQ 群前辈 2011–2023 年人工翻译成果基础上完成全剧本重译、系统菜单汉化与字库修补。
   - 🌐 在线主页：[whitsats.github.io/is-pure-zh](https://whitsats.github.io/is-pure-zh/)　|　👉 仓库：[github.com/whitsats/is-pure-zh](https://github.com/whitsats/is-pure-zh)
@@ -63,6 +66,7 @@ isPage: false
 | 人形电脑天使心（GBA → Godot 4） | 跨端移植 | [Pages](https://whitsats.github.io/chobits-gba-port/) | [chobits-gba-port](https://github.com/whitsats/chobits-gba-port) |
 | 人形电脑天使心（PS2 汉化 v1.0） | 游戏汉化 | [Pages](https://whitsats.github.io/chobits-ps2-zh/) | [chobits-ps2-zh](https://github.com/whitsats/chobits-ps2-zh) |
 | 人形电脑天使心（PS2 → WebGAL/安卓） | 跨端移植 | [Pages](https://whitsats.github.io/chobits-ps2-port/) | [chobits-ps2-port](https://github.com/whitsats/chobits-ps2-port) |
+| I"s Pure（汉化与移植综合宣传页） | 宣传专题 | [宣传页](https://i-s-pure-btdbrh.freebuff.site/) | — |
 | I"s Pure（PS2 汉化 v7.4） | 游戏汉化 | [Pages](https://whitsats.github.io/is-pure-zh/) | [is-pure-zh](https://github.com/whitsats/is-pure-zh) |
 | I"s Pure（PS2 → WebGAL/安卓） | 跨端移植 | [Pages](https://whitsats.github.io/is-pure-port/) | [is-pure-port](https://github.com/whitsats/is-pure-port) |
 | 长征纪念 · 1921—1949 大事件时间轴 | 互动专题 | [Pages](https://whitsats.github.io/changzheng-memorial/) | [changzheng-memorial](https://github.com/whitsats/changzheng-memorial) |

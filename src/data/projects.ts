@@ -73,6 +73,14 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/whitsats/chobits-ps2-port',
   },
   {
+    id: 'is-pure-promo',
+    name: 'I"s Pure｜简体中文汉化与移植宣传页',
+    category: 'game',
+    meta: 'Freebuff · 宣传页',
+    summary: 'PS2《I"s Pure》汉化补丁 v7.4 与 WebGAL／安卓移植 v0.8 综合宣传页，收录全 16 章汉化历程、剧情介绍与技术文档。',
+    pagesUrl: 'https://i-s-pure-btdbrh.freebuff.site/',
+  },
+  {
     id: 'is-pure-zh',
     name: 'I"s Pure｜PS2 简体中文汉化',
     category: 'game',
