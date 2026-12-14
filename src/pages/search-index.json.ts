@@ -19,9 +19,9 @@ export const GET: APIRoute = async () => {
     type: 'project',
     title: project.name,
     url: project.pagesUrl,
-    badge: project.badge,
-    tags: [project.id, ...project.highlights],
-    content: `${project.summary} ${project.highlights.join(' ')}`,
+    badge: project.meta,
+    tags: [project.id, project.meta],
+    content: project.summary,
     external: true,
   }));
 

@@ -10,53 +10,47 @@ export interface ProjectItem {
   id: string;
   name: string;
   category: ProjectCategoryId;
-  badge: string;
+  meta: string;
   summary: string;
-  highlights: string[];
   pagesUrl: string;
-  repoUrl: string;
-  featured?: boolean;
+  repoUrl?: string;
 }
 
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   {
     id: 'game',
     label: '游戏汉化与跨端移植',
-    subtitle: 'GBA / PS2 经典作品的简体中文汉化补丁与现代引擎移植工程（纯源码、补丁与技术记录，不含原版 ROM / ISO）',
+    subtitle: 'GBA / PS2 经典作品的简体中文汉化补丁与现代引擎移植工程，仓库不含原版 ROM / ISO。',
   },
   {
     id: 'course',
-    label: '开源教材与课程笔记',
-    subtitle: '围绕 AI 应用开发、规格驱动开发（SDD）与 LangGraph 智能体的系统讲义与可运行代码库',
+    label: '教材、讲义与求职指导',
+    subtitle: 'AI 应用开发、Java 全栈、规格驱动开发（SDD）、LangGraph 智能体与简历面试资料站。',
   },
   {
     id: 'interactive',
     label: '互动专题',
-    subtitle: '纯静态前端构建的专题交互体验站点',
+    subtitle: '纯静态前端构建的专题交互页面。',
   },
 ];
 
 export const PROJECTS: ProjectItem[] = [
+  // 游戏汉化与跨端移植（6）
   {
     id: 'chobits-gba-zh',
     name: '人形电脑天使心｜GBA 简体中文汉化',
     category: 'game',
-    badge: 'GBA · v0.9.6',
-    summary:
-      'GBA《ちょびっツ ～アタシだけのヒト～》（AOCJ / CHOBITS-MMV1）简体中文汉化，提供 IPS 差分补丁、一键打补丁工具与汉化过程技术记录。',
-    highlights: ['IPS 差分补丁', '一键打补丁工具', '逆向技术记录'],
+    meta: 'GBA · v0.9.6',
+    summary: '日版 AOCJ 简体中文汉化，含 IPS 差分补丁、一键打补丁工具与逆向技术记录。',
     pagesUrl: 'https://whitsats.github.io/chobits-gba-zh/',
     repoUrl: 'https://github.com/whitsats/chobits-gba-zh',
-    featured: true,
   },
   {
     id: 'chobits-gba-port',
     name: '人形电脑天使心｜GBA → Godot 4 移植',
     category: 'game',
-    badge: 'Godot 4.7 · 安卓 / 桌面',
-    summary:
-      '将 GBA 汉化版的剧本 VM 解码、日程养成、十结局阈值、小游戏、CG 鉴赏与存档系统完整重建为 Godot 4 触控工程，桌面与安卓共用同一套场景树。',
-    highlights: ['剧本 VM 解码', '十结局养成状态机', '安卓触控外壳'],
+    meta: 'Godot 4 · 安卓 / 桌面',
+    summary: '剧本 VM 解码、日程养成、十结局阈值、小游戏与安卓触控外壳重建工程。',
     pagesUrl: 'https://whitsats.github.io/chobits-gba-port/',
     repoUrl: 'https://github.com/whitsats/chobits-gba-port',
   },
@@ -64,10 +58,8 @@ export const PROJECTS: ProjectItem[] = [
     id: 'chobits-ps2-zh',
     name: '人形电脑天使心｜PS2 简体中文汉化',
     category: 'game',
-    badge: 'PS2 · v1.0',
-    summary:
-      'PS2 日版《ちょびっツ ～ちぃだけのヒト～》（SLPM-65255）全文本汉化工程：13,012 条文本、1,257 个字模，附译文、构建器、xdelta 差分补丁与补丁器。',
-    highlights: ['13,012 条文本', '1,257 字模', 'xdelta 差分补丁'],
+    meta: 'PS2 · v1.0',
+    summary: 'SLPM-65255 全文本汉化（13,012 条文本、1,257 个字模），附 xdelta 补丁与构建器。',
     pagesUrl: 'https://whitsats.github.io/chobits-ps2-zh/',
     repoUrl: 'https://github.com/whitsats/chobits-ps2-zh',
   },
@@ -75,22 +67,17 @@ export const PROJECTS: ProjectItem[] = [
     id: 'chobits-ps2-port',
     name: '人形电脑天使心｜PS2 → WebGAL 与安卓移植',
     category: 'game',
-    badge: 'WebGAL 4.6.6 · Android',
-    summary:
-      'PS2《人形电脑天使心》跨端移植工程：ELF 控制流与日程状态机还原、Real-ESRGAN 4× 超分画面、60fps RIFE 视频、SPU2 音序重建与移动端适配。',
-    highlights: ['Real-ESRGAN 4× 超分', '60fps RIFE 视频', 'SPU2 音序重建'],
+    meta: 'WebGAL 4.6.6 · Android',
+    summary: 'ELF 控制流还原、Real-ESRGAN 4× 超分、60fps RIFE 视频、SPU2 音序重建与移动端适配。',
     pagesUrl: 'https://whitsats.github.io/chobits-ps2-port/',
     repoUrl: 'https://github.com/whitsats/chobits-ps2-port',
-    featured: true,
   },
   {
     id: 'is-pure-zh',
     name: 'I"s Pure｜PS2 简体中文汉化',
     category: 'game',
-    badge: 'PS2 · v7.4',
-    summary:
-      'PS2《I"s Pure》（SLPM-66570）简体中文汉化补丁，基于百度贴吧 IS 吧与 QQ 群前辈 2011–2023 年人工翻译成果完成全剧本重译、系统菜单汉化与字库修补。',
-    highlights: ['全剧本重译', '字库与标点精修', '原机可运行'],
+    meta: 'PS2 · v7.4',
+    summary: 'SLPM-66570 简体中文汉化，基于贴吧与 QQ 群前辈 2011–2023 年翻译成果完成全剧本重译与字库精修。',
     pagesUrl: 'https://whitsats.github.io/is-pure-zh/',
     repoUrl: 'https://github.com/whitsats/is-pure-zh',
   },
@@ -98,33 +85,45 @@ export const PROJECTS: ProjectItem[] = [
     id: 'is-pure-port',
     name: 'I"s Pure｜WebGAL 与安卓移植',
     category: 'game',
-    badge: 'WebGAL · Android',
-    summary:
-      '将 PS2 版《I"s Pure》的场景、演出与流程自动化转换为 WebGAL 工程并封装安卓离线外壳，提供转换脚本、验收脚本与上游引擎源码补丁。',
-    highlights: ['场景演出自动转换', '验收脚本', '引擎源码补丁'],
+    meta: 'WebGAL · Android',
+    summary: 'PS2 场景与演出自动转换脚本、验收脚本、引擎源码补丁与安卓离线运行外壳。',
     pagesUrl: 'https://whitsats.github.io/is-pure-port/',
     repoUrl: 'https://github.com/whitsats/is-pure-port',
+  },
+
+  // 教材、讲义与求职指导（5）
+  {
+    id: 'Project-models',
+    name: 'Java + AI 全栈简历项目讲义站',
+    category: 'course',
+    meta: '20 课 · 60 图 · 10 Demo',
+    summary: 'Java + AI 全栈简历项目通用模块讲义与 10 个可启动单场景微 Demo（8 Java / 2 Python）。',
+    pagesUrl: 'https://whitsats.github.io/Project-models/',
+    repoUrl: 'https://github.com/whitsats/Project-models',
+  },
+  {
+    id: 'teaching-materials',
+    name: '研发简历与面试指导',
+    category: 'course',
+    meta: 'Java 后端 · AI 应用方向',
+    summary: '完整简历范本、JD 拆解、项目深挖与三套实战 Agent Skills。',
+    pagesUrl: 'https://whitsats.github.io/teaching-materials/',
   },
   {
     id: 'ai-dev-textbook',
     name: 'AI 应用开发就业实战：从语法地基到 Offer',
     category: 'course',
-    badge: '10 篇 69 章 · 教材',
-    summary:
-      '面向就业的 AI 应用开发教材：10 大篇 69 章，配套六棵随章演进的可运行示例树，并内置把全书数字接进提交门禁的自动化对账工具链。',
-    highlights: ['10 篇 69 章', '6 棵可运行示例树', '提交门禁对账'],
+    meta: '10 篇 69 章',
+    summary: '面向就业的 AI 应用开发教材，配套六棵随章演进的可运行示例树与自动化对账工具链。',
     pagesUrl: 'https://whitsats.github.io/ai-dev-textbook/',
     repoUrl: 'https://github.com/whitsats/ai-dev-textbook',
-    featured: true,
   },
   {
     id: 'sdd-course',
     name: 'SDD（规格驱动开发）实战精修课',
     category: 'course',
-    badge: '13 节讲义 · CI 门禁',
-    summary:
-      '先规格后代码，让 AI 编码有章可循：包含 13 节讲义、3 个由浅入深的递进实战案例、完整真实产物与可直接接入 CI 的自动化检查脚本。',
-    highlights: ['13 节讲义', '3 个递进案例', 'CI 门禁脚本'],
+    meta: '13 节讲义 · 3 案例',
+    summary: '先规格后代码：13 节讲义、3 个递进实战案例与可直接接入 CI 的自动化门禁脚本。',
     pagesUrl: 'https://whitsats.github.io/sdd-course/',
     repoUrl: 'https://github.com/whitsats/sdd-course',
   },
@@ -132,23 +131,20 @@ export const PROJECTS: ProjectItem[] = [
     id: 'langgraph-agent-course',
     name: 'LangChain + LangGraph 智能体开发教程',
     category: 'course',
-    badge: '14 章 · 14 示例',
-    summary:
-      '从 Chain 到 Graph、从单 Agent 到多 Agent 的工程化智能体教程：14 章讲义搭配 14 个可直接运行的 Python 示例，并附 CrewAI 毕业项目重写案例。',
-    highlights: ['14 章实战讲义', '14 个可跑示例', 'CrewAI 综合案例'],
+    meta: '14 章 · 14 示例',
+    summary: '从 Chain 到 Graph、从单 Agent 到多 Agent 的实战教程，附 CrewAI 毕业项目重写案例。',
     pagesUrl: 'https://whitsats.github.io/langgraph-agent-course/',
     repoUrl: 'https://github.com/whitsats/langgraph-agent-course',
   },
+
+  // 互动专题（1）
   {
     id: 'changzheng-memorial',
     name: '长征纪念 · 1921—1949 大事件时间轴',
     category: 'interactive',
-    badge: '交互地图 · GPL-3.0',
-    summary:
-      '纯静态交互地图站点，以《中国共产党简史》（2021 年版）为准整理 171 条史实事件，覆盖红军长征 33 个途经点、按年回溯与右上角域外大事联动。',
-    highlights: ['171 条史实溯源', '33 个长征途经点', '域外大事小地图联动'],
+    meta: '交互地图 · GPL-3.0',
+    summary: '以《中国共产党简史》为准整理 171 条史实事件，含红军长征 33 个途经点与同期域外大事联动。',
     pagesUrl: 'https://whitsats.github.io/changzheng-memorial/',
     repoUrl: 'https://github.com/whitsats/changzheng-memorial',
-    featured: true,
   },
 ];

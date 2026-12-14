@@ -37,32 +37,29 @@ const description = getExcerpt(post, 150);
 ---
 
 <BaseLayout title={post.data.title} description={description} noindex={post.data.unlisted}>
-  <div class:list={['post-shell', { 'no-toc': !hasToc }]}>
-    <article class="post-article">
+  <div class="post-wrap">
+    <article>
       <header class="post-header">
+        <h1 class="post-title">{post.data.title}</h1>
+
         {
           !post.data.isPage && (
-            <div class="post-header-meta">
-              {post.data.pinned && <span class="pin-pill">置顶</span>}
+            <div class="post-meta">
               <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
               <span>·</span>
-              <span>约 {stats.words} 字</span>
+              <span>{stats.words} 字</span>
               <span>·</span>
-              <span>预计阅读 {stats.minutes} 分钟</span>
-            </div>
-          )
-        }
-
-        <h1 class="post-title-main">{post.data.title}</h1>
-
-        {
-          post.data.tags.length > 0 && (
-            <div class="tag-row">
-              {post.data.tags.map((tag) => (
-                <a class="tag-pill" href={`/tag/${tagToSlug(tag)}/`}>
-                  #{tag}
-                </a>
-              ))}
+              <span>约 {stats.minutes} 分钟</span>
+              {post.data.tags.length > 0 && (
+                <>
+                  <span>·</span>
+                  <span class="post-meta-tags">
+                    {post.data.tags.map((tag) => (
+                      <a href={`/tag/${tagToSlug(tag)}/`}>#{tag}</a>
+                    ))}
+                  </span>
+                </>
+              )}
             </div>
           )
         }
@@ -70,9 +67,9 @@ const description = getExcerpt(post, 150);
 
       {
         post.data.unlisted && (
-          <div class="unlisted-banner">
+          <p class="unlisted-note">
             此页面为隐藏直链文章，不会出现在首页列表、归档、标签、RSS 或站内搜索中。
-          </div>
+          </p>
         )
       }
 
@@ -85,21 +82,17 @@ const description = getExcerpt(post, 150);
       {
         (prevPost || nextPost) && (
           <nav class="post-nav" aria-label="上下篇导航">
-            {prevPost ? (
-              <a class="post-nav-card" href={`/post/${postSlug(prevPost)}/`}>
+            {prevPost && (
+              <a class="post-nav-link" href={`/post/${postSlug(prevPost)}/`}>
                 <span class="post-nav-label">← 上一篇</span>
                 <span class="post-nav-title">{prevPost.data.title}</span>
               </a>
-            ) : (
-              <div></div>
             )}
-            {nextPost ? (
-              <a class="post-nav-card next" href={`/post/${postSlug(nextPost)}/`}>
+            {nextPost && (
+              <a class="post-nav-link next" href={`/post/${postSlug(nextPost)}/`}>
                 <span class="post-nav-label">下一篇 →</span>
                 <span class="post-nav-title">{nextPost.data.title}</span>
               </a>
-            ) : (
-              <div></div>
             )}
           </nav>
         )
@@ -119,7 +112,6 @@ const description = getExcerpt(post, 150);
     const prose = document.getElementById('post-prose');
     if (!prose) return;
 
-    // 1. Wrap tables for clean mobile horizontal scroll
     prose.querySelectorAll('table').forEach((table) => {
       if (table.parentElement?.classList.contains('table-wrap')) return;
       const wrap = document.createElement('div');
@@ -128,7 +120,6 @@ const description = getExcerpt(post, 150);
       wrap.appendChild(table);
     });
 
-    // 2. Add copy button to Shiki code blocks
     prose.querySelectorAll('pre.astro-code').forEach((pre) => {
       if (pre.parentElement?.classList.contains('code-block-wrap')) return;
       const wrap = document.createElement('div');
@@ -154,7 +145,6 @@ const description = getExcerpt(post, 150);
       wrap.appendChild(btn);
     });
 
-    // 3. Lightbox for prose images
     const lightbox = document.getElementById('img-lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     if (lightbox && lightboxImg) {
@@ -173,7 +163,6 @@ const description = getExcerpt(post, 150);
       });
     }
 
-    // 4. Lazy-load Mermaid v11 only if diagrams exist, with dynamic Light/Dark re-rendering
     const mermaidNodes = Array.from(prose.querySelectorAll('.mermaid[data-mermaid-source]'));
     if (mermaidNodes.length > 0) {
       let mermaidMod = null;
@@ -193,7 +182,7 @@ const description = getExcerpt(post, 150);
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         m.initialize({
           startOnLoad: false,
-          theme: isDark ? 'dark' : 'default',
+          theme: isDark ? 'dark' : 'neutral',
           securityLevel: 'loose',
           fontFamily: "'Noto Sans SC', -apple-system, sans-serif",
         });

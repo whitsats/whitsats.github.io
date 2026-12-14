@@ -4,16 +4,15 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div>
-      © {year} <a href={SITE.github} target="_blank" rel="noopener noreferrer">{SITE.author}</a> · Powered by
-      <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> &amp; GitHub Pages
-    </div>
-    <div class="footer-links">
-      <a href="/projects/">项目导航</a>
-      <a href="/archives/">归档</a>
-      <a href="/atom.xml" target="_blank" rel="noopener noreferrer">RSS</a>
-      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>© {year} {SITE.author}</div>
+      <div class="footer-links">
+        <a href="/projects/">项目</a>
+        <a href="/archives/">归档</a>
+        <a href="/atom.xml" target="_blank" rel="noopener noreferrer">RSS</a>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </div>
   </div>
 </footer>

@@ -11,21 +11,19 @@ const counts = {
 };
 ---
 
-<BaseLayout title="项目导航" description="whitsats 已发布的全部 10 个 GitHub Pages 项目：游戏汉化与跨端移植、开源教材与课程、互动专题。">
-  <header class="page-header">
-    <h1 class="page-title">GitHub Pages 项目导航</h1>
-    <p class="page-desc">
-      共收录 {PROJECTS.length} 个已上线子站点，涵盖 GBA / PS2 游戏汉化移植、AI 与 SDD 开源课程，以及互动专题地图。
-    </p>
+<BaseLayout title="项目" description={`whitsats 发布的 ${PROJECTS.length} 个 GitHub Pages 在线项目：游戏汉化与跨端移植、教材与讲义站、互动专题。`}>
+  <header class="page-head">
+    <h1 class="page-title">项目</h1>
+    <p class="page-desc">共 {PROJECTS.length} 个已发布的 GitHub Pages 在线站点。</p>
   </header>
 
-  <div class="filter-bar" role="tablist" aria-label="按分类筛选项目">
-    <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
+  <div class="filter-links" role="tablist" aria-label="按分类筛选项目">
+    <button type="button" class="filter-link active" data-filter="all" role="tab" aria-selected="true">
       全部 ({counts.all})
     </button>
     {
       PROJECT_CATEGORIES.map((cat) => (
-        <button type="button" class="filter-tab" data-filter={cat.id} role="tab" aria-selected="false">
+        <button type="button" class="filter-link" data-filter={cat.id} role="tab" aria-selected="false">
           {cat.label} ({counts[cat.id]})
         </button>
       ))
@@ -36,19 +34,14 @@ const counts = {
     PROJECT_CATEGORIES.map((cat) => {
       const items = PROJECTS.filter((p) => p.category === cat.id);
       return (
-        <section class="category-block" data-cat-section={cat.id}>
-          <div class="section-head">
-            <h2 class="section-title">
-              {cat.label}
-              <span class="section-count">{items.length}</span>
-            </h2>
-          </div>
-          <p class="category-subtitle">{cat.subtitle}</p>
-          <div class="projects-grid">
+        <section class="project-group" data-cat-section={cat.id}>
+          <h2 class="project-group-title">{cat.label}</h2>
+          <p class="project-group-sub">{cat.subtitle}</p>
+          <ul class="project-list">
             {items.map((project) => (
               <ProjectCard project={project} />
             ))}
-          </div>
+          </ul>
         </section>
       );
     })

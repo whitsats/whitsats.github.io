@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getChronologicalPublicPosts, postSlug, tagToSlug } from '../utils/posts';
+import { formatDate, getChronologicalPublicPosts, postSlug } from '../utils/posts';
 
 const posts = await getChronologicalPublicPosts();
 const byYear = new Map<number, typeof posts>();
@@ -13,35 +13,25 @@ for (const post of posts) {
 const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 ---
 
-<BaseLayout title="归档" description="按时间顺序归档 W'Blog 的全部公开文章。">
-  <header class="page-header">
-    <h1 class="page-title">文章归档</h1>
-    <p class="page-desc">共 {posts.length} 篇公开文章，按发布时间倒序排列。</p>
+<BaseLayout title="归档" description="按年份归档 W'Blog 的全部公开文章。">
+  <header class="page-head">
+    <h1 class="page-title">归档</h1>
+    <p class="page-desc">共 {posts.length} 篇公开文章。</p>
   </header>
 
   {
     years.map(([year, list]) => (
-      <section class="archive-year-group">
-        <h2 class="archive-year">
-          {year}
-          <span class="section-count">{list.length}</span>
-        </h2>
-        <ul class="archive-list">
+      <section class="year-block">
+        <h2 class="year-heading">{year}</h2>
+        <ul class="post-rows">
           {list.map((post) => (
-            <li class="archive-item">
-              <time class="archive-date" datetime={post.data.date.toISOString()}>
-                {formatDate(post.data.date)}
-              </time>
-              <a class="archive-link" href={`/post/${postSlug(post)}/`}>
-                {post.data.title}
+            <li>
+              <a class="post-row" href={`/post/${postSlug(post)}/`}>
+                <span class="post-row-title">{post.data.title}</span>
+                <span class="post-row-meta">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                </span>
               </a>
-              <div class="tag-row archive-tags">
-                {post.data.tags.map((tag) => (
-                  <a class="tag-pill" href={`/tag/${tagToSlug(tag)}/`}>
-                    #{tag}
-                  </a>
-                ))}
-              </div>
             </li>
           ))}
         </ul>

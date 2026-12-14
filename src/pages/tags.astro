@@ -5,18 +5,17 @@ import { getAllTags } from '../utils/posts';
 const tags = await getAllTags();
 ---
 
-<BaseLayout title="标签" description="按主题标签浏览 W'Blog 的全部公开文章。">
-  <header class="page-header">
+<BaseLayout title="标签" description="按标签浏览 W'Blog 的全部公开文章。">
+  <header class="page-head">
     <h1 class="page-title">标签</h1>
-    <p class="page-desc">共 {tags.length} 个主题标签。</p>
+    <p class="page-desc">共 {tags.length} 个标签。</p>
   </header>
 
-  <div class="tags-grid">
+  <div class="tag-cloud">
     {
       tags.map((tag) => (
-        <a class="tag-card" href={`/tag/${tag.slug}/`}>
-          <span>#{tag.name}</span>
-          <span class="tag-card-count">{tag.count}</span>
+        <a class="tag-link-item" href={`/tag/${tag.slug}/`}>
+          #{tag.name}<span class="tag-link-count">({tag.count})</span>
         </a>
       ))
     }

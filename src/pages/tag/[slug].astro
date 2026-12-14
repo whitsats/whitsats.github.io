@@ -19,16 +19,15 @@ export async function getStaticPaths() {
 const { tagName, posts } = Astro.props;
 ---
 
-<BaseLayout title={`标签：${tagName}`} description={`W'Blog 中标记为「${tagName}」的全部文章。`}>
-  <header class="page-header">
-    <p style="margin: 0 0 6px; font-size: 0.86rem; color: var(--ink-muted);">
-      <a href="/tags/" style="color: var(--accent);">← 返回全部标签</a>
-    </p>
+<BaseLayout title={`#${tagName}`} description={`标记为「${tagName}」的全部文章。`}>
+  <header class="page-head">
     <h1 class="page-title">#{tagName}</h1>
-    <p class="page-desc">共 {posts.length} 篇文章。</p>
+    <p class="page-desc">
+      共 {posts.length} 篇文章 · <a class="text-link" href="/tags/">全部标签</a>
+    </p>
   </header>
 
-  <div class="post-list">
+  <ul class="post-rows">
     {posts.map((post) => <PostCard post={post} />)}
-  </div>
+  </ul>
 </BaseLayout>

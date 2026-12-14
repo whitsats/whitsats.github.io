@@ -1,7 +1,7 @@
-<div class="search-backdrop" id="search-backdrop" role="dialog" aria-modal="true" aria-label="全站检索" aria-hidden="true">
+<div class="search-backdrop" id="search-backdrop" role="dialog" aria-modal="true" aria-label="站内搜索" aria-hidden="true">
   <div class="search-dialog">
     <div class="search-input-bar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted); flex-shrink: 0;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-faint); flex-shrink: 0;">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
@@ -9,7 +9,7 @@
         id="search-input"
         class="search-input"
         type="search"
-        placeholder="搜索文章标题、正文、标签或 Pages 项目…"
+        placeholder="搜索文章或项目…"
         autocomplete="off"
         spellcheck="false"
       />
@@ -18,11 +18,11 @@
     </div>
 
     <div class="search-results" id="search-results">
-      <div class="search-empty">输入关键词实时检索博客文章与 10 个 Pages 项目</div>
+      <div class="search-empty">输入关键词检索文章与在线项目</div>
     </div>
 
     <div class="search-footer">
-      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>ESC</kbd> 清空 / 关闭</span>
+      <span>↑ ↓ 选择 · Enter 打开 · ESC 清空/关闭</span>
       <span id="search-status"></span>
     </div>
   </div>
@@ -78,12 +78,12 @@
     async function ensureIndex() {
       if (indexData) return indexData;
       if (!loadingPromise) {
-        statusEl.textContent = '加载索引中…';
+        statusEl.textContent = '加载中…';
         loadingPromise = fetch('/search-index.json')
           .then((res) => res.json())
           .then((data) => {
             indexData = Array.isArray(data) ? data : [];
-            statusEl.textContent = `已索引 ${indexData.length} 条内容`;
+            statusEl.textContent = `${indexData.length} 条索引`;
             return indexData;
           })
           .catch(() => {
@@ -109,9 +109,9 @@
         if (pos !== -1 && (hitPos === -1 || pos < hitPos)) hitPos = pos;
       }
       const start = hitPos > 40 ? hitPos - 36 : 0;
-      const slice = content.slice(start, start + 150).trim();
+      const slice = content.slice(start, start + 140).trim();
       const prefix = start > 0 ? '…' : '';
-      const suffix = start + 150 < content.length ? '…' : '';
+      const suffix = start + 140 < content.length ? '…' : '';
       return highlightText(`${prefix}${slice}${suffix}`, terms);
     }
 
@@ -125,11 +125,10 @@
             ${recent
               .map(
                 (q) =>
-                  `<button type="button" class="tag-pill" data-recent-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+                  `<button type="button" class="search-recent-btn" data-recent-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`
               )
               .join('')}
           </div>
-          <div class="search-empty" style="padding-top: 8px;">输入关键词实时检索博客文章与 10 个 Pages 项目</div>
         `;
         resultsEl.querySelectorAll('[data-recent-query]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -140,9 +139,9 @@
           });
         });
       } else {
-        resultsEl.innerHTML = '<div class="search-empty">输入关键词实时检索博客文章与 10 个 Pages 项目</div>';
+        resultsEl.innerHTML = '<div class="search-empty">输入关键词检索文章与在线项目</div>';
       }
-      if (indexData) statusEl.textContent = `已索引 ${indexData.length} 条内容`;
+      if (indexData) statusEl.textContent = `${indexData.length} 条索引`;
     }
 
     async function runSearch(rawQuery) {
@@ -194,10 +193,10 @@
 
       scored.sort((a, b) => b.score - a.score);
       activeIdx = scored.length > 0 ? 0 : -1;
-      statusEl.textContent = `找到 ${scored.length} 条结果`;
+      statusEl.textContent = `${scored.length} 条结果`;
 
       if (scored.length === 0) {
-        resultsEl.innerHTML = `<div class="search-empty">没有找到与「${escapeHtml(q)}」相关的内容</div>`;
+        resultsEl.innerHTML = `<div class="search-empty">没有找到「${escapeHtml(q)}」</div>`;
         return;
       }
 
@@ -210,11 +209,11 @@
           return `
             <a class="search-hit ${idx === 0 ? 'active' : ''}" href="${escapeHtml(item.url)}" data-hit-idx="${idx}"${targetAttr}>
               <div class="search-hit-head">
-                <span class="search-hit-kind ${isProject ? 'project' : ''}">${isProject ? '项目' : '文章'}</span>
+                <span class="search-hit-kind">${isProject ? '[项目]' : '[文章]'}</span>
                 <span class="search-hit-title">${highlightText(item.title, terms)}</span>
-                ${metaText ? `<span style="margin-left:auto;font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);flex-shrink:0;">${escapeHtml(metaText)}</span>` : ''}
+                ${metaText ? `<span style="margin-left:auto;font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-faint);flex-shrink:0;">${escapeHtml(metaText)}</span>` : ''}
               </div>
-              <p class="search-hit-snippet">${buildSnippet(item.content || item.summary || '', terms)}</p>
+              <p class="search-hit-snippet">${buildSnippet(item.content || '', terms)}</p>
             </a>
           `;
         })
@@ -284,7 +283,6 @@
 
       if (e.key === 'Escape') {
         e.preventDefault();
-        // Two-stage ESC: first clear query, second close modal
         if (input.value.trim()) {
           input.value = '';
           clearBtn.hidden = true;
