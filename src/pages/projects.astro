@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { PROJECT_CATEGORIES, PROJECTS } from '../data/projects';
+
+const counts = {
+  all: PROJECTS.length,
+  game: PROJECTS.filter((p) => p.category === 'game').length,
+  course: PROJECTS.filter((p) => p.category === 'course').length,
+  interactive: PROJECTS.filter((p) => p.category === 'interactive').length,
+};
+---
+
+<BaseLayout title="项目导航" description="whitsats 已发布的全部 10 个 GitHub Pages 项目：游戏汉化与跨端移植、开源教材与课程、互动专题。">
+  <header class="page-header">
+    <h1 class="page-title">GitHub Pages 项目导航</h1>
+    <p class="page-desc">
+      共收录 {PROJECTS.length} 个已上线子站点，涵盖 GBA / PS2 游戏汉化移植、AI 与 SDD 开源课程，以及互动专题地图。
+    </p>
+  </header>
+
+  <div class="filter-bar" role="tablist" aria-label="按分类筛选项目">
+    <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">
+      全部 ({counts.all})
+    </button>
+    {
+      PROJECT_CATEGORIES.map((cat) => (
+        <button type="button" class="filter-tab" data-filter={cat.id} role="tab" aria-selected="false">
+          {cat.label} ({counts[cat.id]})
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    PROJECT_CATEGORIES.map((cat) => {
+      const items = PROJECTS.filter((p) => p.category === cat.id);
+      return (
+        <section class="category-block" data-cat-section={cat.id}>
+          <div class="section-head">
+            <h2 class="section-title">
+              {cat.label}
+              <span class="section-count">{items.length}</span>
+            </h2>
+          </div>
+          <p class="category-subtitle">{cat.subtitle}</p>
+          <div class="projects-grid">
+            {items.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        </section>
+      );
+    })
+  }
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('[data-filter]'));
+    const sections = Array.from(document.querySelectorAll('[data-cat-section]'));
+    if (!tabs.length || !sections.length) return;
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-filter') || 'all';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        sections.forEach((sec) => {
+          const cat = sec.getAttribute('data-cat-section');
+          sec.hidden = filter !== 'all' && cat !== filter;
+        });
+      });
+    });
+  })();
+</script>

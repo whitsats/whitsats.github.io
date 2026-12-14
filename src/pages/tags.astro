@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllTags } from '../utils/posts';
+
+const tags = await getAllTags();
+---
+
+<BaseLayout title="标签" description="按主题标签浏览 W'Blog 的全部公开文章。">
+  <header class="page-header">
+    <h1 class="page-title">标签</h1>
+    <p class="page-desc">共 {tags.length} 个主题标签。</p>
+  </header>
+
+  <div class="tags-grid">
+    {
+      tags.map((tag) => (
+        <a class="tag-card" href={`/tag/${tag.slug}/`}>
+          <span>#{tag.name}</span>
+          <span class="tag-card-count">{tag.count}</span>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

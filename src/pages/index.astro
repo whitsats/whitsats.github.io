@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE } from '../config';
+import { PROJECTS } from '../data/projects';
+import { getPublicPosts } from '../utils/posts';
+
+const posts = await getPublicPosts();
+const featuredProjects = PROJECTS.filter((p) => p.featured);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-eyebrow">whitsats · Personal Notes &amp; Projects</div>
+        <h1 class="hero-title">{SITE.title} — {SITE.subtitle}</h1>
+        <p class="hero-desc">
+          记录 AI Agent 工程实践、课程讲义，以及经典游戏的汉化与跨端移植工程。所有已发布的 GitHub Pages 子站点均已统一收录在项目导航页中。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/projects/">
+            浏览全部 {PROJECTS.length} 个 Pages 项目 →
+          </a>
+          <button type="button" class="btn btn-secondary" data-open-search>
+            站内全文搜索（Ctrl K）
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="站点概览">
+        <div class="stat-item">
+          <span class="stat-num">{posts.length}</span>
+          <span class="stat-label">公开文章</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">{PROJECTS.length}</span>
+          <span class="stat-label">在线 Pages 项目</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2 class="section-title">
+        精选在线项目
+        <span class="section-count">{PROJECTS.length}</span>
+      </h2>
+      <a class="section-more" href="/projects/">查看全部项目 →</a>
+    </div>
+
+    <div class="projects-grid">
+      {featuredProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <h2 class="section-title">
+        最新文章
+        <span class="section-count">{posts.length}</span>
+      </h2>
+      <a class="section-more" href="/archives/">按年份归档 →</a>
+    </div>
+
+    <div class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </section>
+</BaseLayout>

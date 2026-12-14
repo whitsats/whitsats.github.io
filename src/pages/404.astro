@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="页面未找到" noindex={true}>
+  <section style="text-align: center; padding: 72px 16px;">
+    <p style="font-family: var(--font-mono); color: var(--accent); font-size: 0.9rem; margin: 0 0 8px;">404 NOT FOUND</p>
+    <h1 style="font-family: var(--font-serif); font-size: 2rem; margin: 0 0 12px;">找不到这个页面</h1>
+    <p style="color: var(--ink-secondary); margin: 0 0 28px;">链接可能已变动，你可以回到首页、浏览项目导航，或者按 Ctrl+K 全站搜索。</p>
+    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+      <a class="btn btn-primary" href="/">回到首页</a>
+      <a class="btn btn-secondary" href="/projects/">项目导航</a>
+      <button type="button" class="btn btn-secondary" data-open-search>打开搜索</button>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,311 @@
+<div class="search-backdrop" id="search-backdrop" role="dialog" aria-modal="true" aria-label="全站检索" aria-hidden="true">
+  <div class="search-dialog">
+    <div class="search-input-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted); flex-shrink: 0;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="搜索文章标题、正文、标签或 Pages 项目…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" id="search-clear-btn" class="search-clear-btn" hidden>清空</button>
+      <button type="button" id="search-close-btn" class="search-clear-btn" aria-label="关闭搜索">ESC</button>
+    </div>
+
+    <div class="search-results" id="search-results">
+      <div class="search-empty">输入关键词实时检索博客文章与 10 个 Pages 项目</div>
+    </div>
+
+    <div class="search-footer">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>ESC</kbd> 清空 / 关闭</span>
+      <span id="search-status"></span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const RECENT_KEY = 'wblog-recent-searches';
+    const backdrop = document.getElementById('search-backdrop');
+    const input = document.getElementById('search-input');
+    const clearBtn = document.getElementById('search-clear-btn');
+    const closeBtn = document.getElementById('search-close-btn');
+    const resultsEl = document.getElementById('search-results');
+    const statusEl = document.getElementById('search-status');
+    const openBtns = document.querySelectorAll('#open-search-btn, [data-open-search]');
+
+    if (!backdrop || !input || !resultsEl) return;
+
+    let indexData = null;
+    let loadingPromise = null;
+    let activeIdx = -1;
+    let debounceTimer = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').slice(0, 5);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecent(query) {
+      const q = query.trim();
+      if (!q) return;
+      const list = [q, ...getRecent().filter((item) => item !== q)].slice(0, 5);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    async function ensureIndex() {
+      if (indexData) return indexData;
+      if (!loadingPromise) {
+        statusEl.textContent = '加载索引中…';
+        loadingPromise = fetch('/search-index.json')
+          .then((res) => res.json())
+          .then((data) => {
+            indexData = Array.isArray(data) ? data : [];
+            statusEl.textContent = `已索引 ${indexData.length} 条内容`;
+            return indexData;
+          })
+          .catch(() => {
+            statusEl.textContent = '索引加载失败';
+            return [];
+          });
+      }
+      return loadingPromise;
+    }
+
+    function highlightText(text, terms) {
+      if (!terms.length) return escapeHtml(text);
+      const pattern = new RegExp(`(${terms.map(escapeRegex).join('|')})`, 'gi');
+      return escapeHtml(text).replace(pattern, '<mark>$1</mark>');
+    }
+
+    function buildSnippet(content, terms) {
+      if (!content) return '';
+      const lower = content.toLowerCase();
+      let hitPos = -1;
+      for (const term of terms) {
+        const pos = lower.indexOf(term.toLowerCase());
+        if (pos !== -1 && (hitPos === -1 || pos < hitPos)) hitPos = pos;
+      }
+      const start = hitPos > 40 ? hitPos - 36 : 0;
+      const slice = content.slice(start, start + 150).trim();
+      const prefix = start > 0 ? '…' : '';
+      const suffix = start + 150 < content.length ? '…' : '';
+      return highlightText(`${prefix}${slice}${suffix}`, terms);
+    }
+
+    function renderIdle() {
+      activeIdx = -1;
+      const recent = getRecent();
+      if (recent.length > 0) {
+        resultsEl.innerHTML = `
+          <div class="search-group-label">最近搜索</div>
+          <div class="search-recent-chips">
+            ${recent
+              .map(
+                (q) =>
+                  `<button type="button" class="tag-pill" data-recent-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+              )
+              .join('')}
+          </div>
+          <div class="search-empty" style="padding-top: 8px;">输入关键词实时检索博客文章与 10 个 Pages 项目</div>
+        `;
+        resultsEl.querySelectorAll('[data-recent-query]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            input.value = btn.getAttribute('data-recent-query') || '';
+            clearBtn.hidden = !input.value;
+            runSearch(input.value);
+            input.focus();
+          });
+        });
+      } else {
+        resultsEl.innerHTML = '<div class="search-empty">输入关键词实时检索博客文章与 10 个 Pages 项目</div>';
+      }
+      if (indexData) statusEl.textContent = `已索引 ${indexData.length} 条内容`;
+    }
+
+    async function runSearch(rawQuery) {
+      const q = rawQuery.trim();
+      clearBtn.hidden = q.length === 0;
+      if (!q) {
+        renderIdle();
+        return;
+      }
+
+      const items = await ensureIndex();
+      const terms = q
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const scored = [];
+      for (const item of items) {
+        const titleL = (item.title || '').toLowerCase();
+        const tagsL = (item.tags || []).join(' ').toLowerCase();
+        const bodyL = (item.content || '').toLowerCase();
+        let score = 0;
+        let allMatched = true;
+
+        for (const term of terms) {
+          const tl = term.toLowerCase();
+          let matched = false;
+          if (titleL.includes(tl)) {
+            score += titleL.startsWith(tl) ? 14 : 10;
+            matched = true;
+          }
+          if (tagsL.includes(tl)) {
+            score += 6;
+            matched = true;
+          }
+          if (bodyL.includes(tl)) {
+            score += 3;
+            matched = true;
+          }
+          if (!matched) {
+            allMatched = false;
+            break;
+          }
+        }
+        if (allMatched && score > 0) {
+          scored.push({ item, score });
+        }
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      activeIdx = scored.length > 0 ? 0 : -1;
+      statusEl.textContent = `找到 ${scored.length} 条结果`;
+
+      if (scored.length === 0) {
+        resultsEl.innerHTML = `<div class="search-empty">没有找到与「${escapeHtml(q)}」相关的内容</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = scored
+        .slice(0, 14)
+        .map(({ item }, idx) => {
+          const isProject = item.type === 'project';
+          const targetAttr = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          const metaText = isProject ? item.badge : item.date;
+          return `
+            <a class="search-hit ${idx === 0 ? 'active' : ''}" href="${escapeHtml(item.url)}" data-hit-idx="${idx}"${targetAttr}>
+              <div class="search-hit-head">
+                <span class="search-hit-kind ${isProject ? 'project' : ''}">${isProject ? '项目' : '文章'}</span>
+                <span class="search-hit-title">${highlightText(item.title, terms)}</span>
+                ${metaText ? `<span style="margin-left:auto;font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);flex-shrink:0;">${escapeHtml(metaText)}</span>` : ''}
+              </div>
+              <p class="search-hit-snippet">${buildSnippet(item.content || item.summary || '', terms)}</p>
+            </a>
+          `;
+        })
+        .join('');
+
+      resultsEl.querySelectorAll('.search-hit').forEach((el) => {
+        el.addEventListener('click', () => saveRecent(q));
+      });
+    }
+
+    function setActive(nextIdx) {
+      const hits = resultsEl.querySelectorAll('.search-hit');
+      if (!hits.length) return;
+      activeIdx = (nextIdx + hits.length) % hits.length;
+      hits.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+      hits[activeIdx].scrollIntoView({ block: 'nearest' });
+    }
+
+    function openModal() {
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      ensureIndex();
+      if (!input.value.trim()) renderIdle();
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    openBtns.forEach((btn) => btn.addEventListener('click', openModal));
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      clearBtn.hidden = true;
+      renderIdle();
+      input.focus();
+    });
+
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => runSearch(input.value), 120);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isOpen = backdrop.classList.contains('open');
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        isOpen ? closeModal() : openModal();
+        return;
+      }
+
+      if (!isOpen && e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) {
+        e.preventDefault();
+        openModal();
+        return;
+      }
+
+      if (!isOpen) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        // Two-stage ESC: first clear query, second close modal
+        if (input.value.trim()) {
+          input.value = '';
+          clearBtn.hidden = true;
+          renderIdle();
+          input.focus();
+        } else {
+          closeModal();
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive(activeIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(activeIdx - 1);
+      } else if (e.key === 'Enter' && activeIdx >= 0) {
+        const hit = resultsEl.querySelector(`.search-hit[data-hit-idx="${activeIdx}"]`);
+        if (hit) {
+          saveRecent(input.value);
+          hit.click();
+        }
+      }
+    });
+  })();
+</script>

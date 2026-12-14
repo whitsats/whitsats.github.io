@@ -1,0 +1,50 @@
+---
+import { formatDate, getExcerpt, getReadingStats, postSlug, tagToSlug, type PostEntry } from '../utils/posts';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const slug = postSlug(post);
+const href = `/post/${slug}/`;
+const excerpt = getExcerpt(post);
+const stats = getReadingStats(post.body);
+---
+
+<article class="post-card">
+  <div>
+    <div class="post-card-meta">
+      {post.data.pinned && <span class="pin-pill">置顶</span>}
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      <span>·</span>
+      <span>约 {stats.minutes} 分钟</span>
+    </div>
+
+    <a href={href}>
+      <h3 class="post-card-title">{post.data.title}</h3>
+    </a>
+
+    <p class="post-card-excerpt">{excerpt}</p>
+
+    {
+      post.data.tags.length > 0 && (
+        <div class="tag-row">
+          {post.data.tags.map((tag) => (
+            <a class="tag-pill" href={`/tag/${tagToSlug(tag)}/`}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    post.data.cover && (
+      <a href={href} aria-label={post.data.title}>
+        <img src={post.data.cover} alt={post.data.title} class="post-card-thumb" loading="lazy" />
+      </a>
+    )
+  }
+</article>
