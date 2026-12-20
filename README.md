@@ -35,3 +35,7 @@ pnpm dev      # 本地预览 http://localhost:4321
 pnpm build    # 生产构建到 dist/
 pnpm preview  # 预览构建产物
 ```
+
+## 作者
+
+- GitHub: [@whitsats](https://github.com/whitsats)
