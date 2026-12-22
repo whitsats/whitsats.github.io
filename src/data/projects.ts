@@ -145,7 +145,16 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/whitsats/langgraph-agent-course',
   },
 
-  // 互动专题与小游戏（2）
+  // 互动专题与小游戏（3）
+  {
+    id: 'margin',
+    name: '余白 · Margin｜三维漫步与胶片拍照',
+    category: 'interactive',
+    meta: 'Three.js · 浏览器即玩',
+    summary: '程序化三维第一人称漫步体验，含海岬灯塔、雪夜小站、秋林庭院与云海风车四处场景，支持昼夜流转、环境音电台、胶片取景与本地相册。',
+    pagesUrl: 'https://whitsats.github.io/margin/',
+    repoUrl: 'https://github.com/whitsats/margin',
+  },
   {
     id: 'neon-rift',
     name: '霓虹裂隙｜浏览器像素肉鸽',
