@@ -145,7 +145,16 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/whitsats/langgraph-agent-course',
   },
 
-  // 互动专题与小游戏（3）
+  // 互动专题与小游戏（4）
+  {
+    id: 'skill-draft-brawl',
+    name: '选技大乱斗｜AI 拟人自走棋',
+    category: 'interactive',
+    meta: '自走棋 · 持续迭代中',
+    summary: '像素 2D 竖屏 AI 拟人自动战斗自走棋：选角色、抓技能、凑流派、抢宝物，浏览器即玩，目前仍在持续迭代。',
+    pagesUrl: 'https://whitsats.github.io/skill-draft-brawl/',
+    repoUrl: 'https://github.com/whitsats/skill-draft-brawl',
+  },
   {
     id: 'margin',
     name: '余白 · Margin｜三维漫步与胶片拍照',
