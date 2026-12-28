@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { SITE } from '../../config';
 import Icon from '../../components/Icon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
@@ -42,7 +43,7 @@ const description = getExcerpt(post, 150);
     <article>
       <header class="post-header">
         {post.data.isPage
-          ? <img class="about-avatar" src="/images/avatar.png" width="102" height="102" alt="" />
+          ? <img class="about-avatar" src={SITE.avatar} width="297" height="360" alt="戴着 W 棒球帽的像素小鸟" />
           : <a class="more back" href="/archives/"><Icon name="back" size={16} />文章归档</a>}
         <h1 class="post-title">{post.data.title}</h1>
 

@@ -1,12 +1,13 @@
 export const SITE = {
   title: "W'Blog",
   subtitle: '兴趣是最好的老师',
-  description: 'whitsats 的个人博客，分享 AI 应用开发、编程讲义、独立游戏和经典游戏汉化与移植实践。',
+  description: 'whitsats 的个人博客，记录 AI 应用开发、独立游戏制作、老游戏汉化与移植，也写一些生活随笔。',
   author: 'whitsats',
   url: 'https://whitsats.github.io',
   github: 'https://github.com/whitsats',
   email: '496173602@qq.com',
-  avatar: '/images/avatar.png',
+  logo: '/images/mark.svg',
+  avatar: '/images/bird_sticker.png',
   gaId: 'G-L6R12L2QHC',
   algoliaSiteVerification: '415B756FDB4308CC',
   nav: [

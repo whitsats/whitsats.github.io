@@ -32,7 +32,8 @@ pinned: false
 
 - 在 `src/data/projects.ts` 维护项目和课程。`interactive` 和 `game` 分别对应游戏与互动、汉化与移植，`course` 纳入课程页。搜索会读取同一份数据。
 - `icon` 选择项目图标，`edition` 标注汉化或移植版本，`feature` 用于首页推荐。
-- `public/images/mark.svg` 包含手写 w 和小鸟。首页星星按钮会打开 `src/components/StarGame.astro` 中的小游戏。
+- 页头和浏览器图标共用 `public/images/mark.svg` 中的手写 w 和小鸟。更换图案时同步导出 `public/favicon.ico` 和 `public/apple-touch-icon.png`。
+- 「关于我」的 `public/images/bird_sticker.png` 与 GitHub Profile 仓库的 `assets/bird_sticker.png` 使用同一张原图。首页星星按钮会打开 `src/components/StarGame.astro` 中的小游戏。
 
 ## 本地开发命令
 
