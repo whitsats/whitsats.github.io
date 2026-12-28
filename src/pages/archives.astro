@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getChronologicalPublicPosts, postSlug } from '../utils/posts';
+import Icon from '../components/Icon.astro';
+import { formatDate, getChronologicalPublicPosts, postSlug, getAllTags } from '../utils/posts';
 
 const posts = await getChronologicalPublicPosts();
+const tags = await getAllTags();
 const byYear = new Map<number, typeof posts>();
 for (const post of posts) {
-  const y = post.data.date.getFullYear();
+  const y = Number(formatDate(post.data.date).slice(0, 4));
   const list = byYear.get(y) ?? [];
   list.push(post);
   byYear.set(y, list);
@@ -13,29 +15,28 @@ for (const post of posts) {
 const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 ---
 
-<BaseLayout title="归档" description="按年份归档 W'Blog 的全部公开文章。">
-  <header class="page-head">
-    <h1 class="page-title">归档</h1>
-    <p class="page-desc">共 {posts.length} 篇公开文章。</p>
-  </header>
-
-  {
-    years.map(([year, list]) => (
+<BaseLayout title="文章归档" description="按年份和标签浏览所有公开文章。">
+  <div class="reading-page">
+    <header class="page-head">
+      <h1>文章归档</h1>
+      <a class="more" href="/tags/">按标签浏览<Icon name="arrow" size={16} /></a>
+    </header>
+    <div class="tag-cloud">
+      {tags.map(tag => <a href={`/tag/${tag.slug}/`}>{tag.name}<span>{tag.count}</span></a>)}
+    </div>
+    {years.map(([year, list]) => (
       <section class="year-block">
-        <h2 class="year-heading">{year}</h2>
-        <ul class="post-rows">
-          {list.map((post) => (
-            <li>
-              <a class="post-row" href={`/post/${postSlug(post)}/`}>
-                <span class="post-row-title">{post.data.title}</span>
-                <span class="post-row-meta">
-                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                </span>
-              </a>
-            </li>
+        <h2>{year}</h2>
+        <ul>
+          {list.map(post => (
+            <li><a href={`/post/${postSlug(post)}/`}>
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date).slice(5)}</time>
+              <span>{post.data.title}</span>
+              <Icon name="arrow" size={17} />
+            </a></li>
           ))}
         </ul>
       </section>
-    ))
-  }
+    ))}
+  </div>
 </BaseLayout>

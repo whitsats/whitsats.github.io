@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import {
@@ -32,14 +33,17 @@ export async function getStaticPaths() {
 const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 const stats = getReadingStats(post.body);
-const hasToc = headings.some((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = !post.data.isPage && headings.some((h) => h.depth >= 2 && h.depth <= 3);
 const description = getExcerpt(post, 150);
 ---
 
 <BaseLayout title={post.data.title} description={description} noindex={post.data.unlisted}>
-  <div class="post-wrap">
+  <div class:list={['post-wrap', { 'with-toc': hasToc }]}>
     <article>
       <header class="post-header">
+        {post.data.isPage
+          ? <img class="about-avatar" src="/images/avatar.png" width="102" height="102" alt="" />
+          : <a class="more back" href="/archives/"><Icon name="back" size={16} />文章归档</a>}
         <h1 class="post-title">{post.data.title}</h1>
 
         {
@@ -75,6 +79,12 @@ const description = getExcerpt(post, 150);
 
       {post.data.cover && <img src={post.data.cover} alt={post.data.title} class="post-cover" />}
 
+      {hasToc && <details class="inline-toc">
+        <summary>文章目录</summary>
+        {headings.filter(h => h.depth === 2 || h.depth === 3).map(h =>
+          <a href={`#${h.slug}`} class={`depth-${h.depth}`}>{h.text}</a>
+        )}
+      </details>}
       <div class="prose" id="post-prose">
         <Content />
       </div>
@@ -195,8 +205,13 @@ const description = getExcerpt(post, 150);
         await m.run({ nodes: mermaidNodes });
       }
 
-      renderDiagrams();
-      window.addEventListener('wblog-theme-change', renderDiagrams);
+      function draw() {
+        renderDiagrams().catch(() => {
+          mermaidNodes.forEach(node => node.textContent = node.dataset.mermaidSource || '');
+        });
+      }
+      draw();
+      window.addEventListener('wblog-theme-change', draw);
     }
   })();
 </script>

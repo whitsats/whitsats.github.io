@@ -1,5 +1,6 @@
 ---
 title: "JavaScript 螺旋式进阶大纲"
+summary: "从浏览器里看得见的交互开始，逐步学习 JavaScript 的基础语法和应用设计。"
 date: 2025-08-04T19:56:42+08:00
 tags: ["前端"]
 published: true

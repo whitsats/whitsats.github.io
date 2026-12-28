@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getAllTags, getPublicPosts, tagToSlug } from '../../utils/posts';
 
@@ -20,14 +21,13 @@ const { tagName, posts } = Astro.props;
 ---
 
 <BaseLayout title={`#${tagName}`} description={`标记为「${tagName}」的全部文章。`}>
-  <header class="page-head">
-    <h1 class="page-title">#{tagName}</h1>
-    <p class="page-desc">
-      共 {posts.length} 篇文章 · <a class="text-link" href="/tags/">全部标签</a>
-    </p>
-  </header>
-
-  <ul class="post-rows">
-    {posts.map((post) => <PostCard post={post} />)}
-  </ul>
+  <div class="reading-page">
+    <header class="page-head">
+      <h1>#{tagName}</h1>
+      <a class="more" href="/tags/">全部标签<Icon name="arrow" size={16} /></a>
+    </header>
+    <ul class="post-rows">
+      {posts.map((post) => <PostCard post={post} />)}
+    </ul>
+  </div>
 </BaseLayout>

@@ -27,11 +27,11 @@ export function postSlug(post: PostEntry): string {
   return post.id.replace(/\.md$/, '');
 }
 
+// Keep the post's calendar date stable on both GitHub Actions (UTC) and local builds.
+const dateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
+
 export function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return dateFormatter.format(date);
 }
 
 export function stripMarkdown(md: string): string {

@@ -1,23 +1,23 @@
 ---
-import { formatDate, getReadingStats, postSlug, type PostEntry } from '../utils/posts';
-
+import { formatDate, getExcerpt, getReadingStats, postSlug, tagToSlug, type PostEntry } from '../utils/posts';
+import Icon from './Icon.astro';
 interface Props {
   post: PostEntry;
 }
-
 const { post } = Astro.props;
-const href = `/post/${postSlug(post)}/`;
-const stats = getReadingStats(post.body);
+const { date, title, pinned, tags } = post.data;
+const { minutes } = getReadingStats(post.body);
 ---
 
-<li>
-  <a class="post-row" href={href}>
-    <span class="post-row-main">
-      {post.data.pinned && <span class="post-row-pin">置顶</span>}
-      <span class="post-row-title">{post.data.title}</span>
-    </span>
-    <span class="post-row-meta">
-      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time> · {stats.minutes}m
-    </span>
-  </a>
+<li class="post-row">
+  <div class="row-info">
+    {pinned && <span class="pinned"><Icon name="pin" size={14} />置顶</span>}
+    <time datetime={date.toISOString()}><Icon name="calendar" size={15} />{formatDate(date)}</time>
+    <span><Icon name="clock" size={15} />{minutes} 分钟</span>
+  </div>
+  <h3><a href={`/post/${postSlug(post)}/`}>{title}</a></h3>
+  <p>{getExcerpt(post, 80)}</p>
+  {tags.length > 0 && <div class="row-tags">
+    {tags.map(tag => <a href={`/tag/${tagToSlug(tag)}/`}># {tag}</a>)}
+  </div>}
 </li>

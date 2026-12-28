@@ -9,7 +9,8 @@
         id="search-input"
         class="search-input"
         type="search"
-        placeholder="搜索文章或项目…"
+        aria-label="搜索文章、项目和课程"
+        placeholder="搜索文章、项目和课程…"
         autocomplete="off"
         spellcheck="false"
       />
@@ -18,12 +19,12 @@
     </div>
 
     <div class="search-results" id="search-results">
-      <div class="search-empty">输入关键词检索文章与在线项目</div>
+      <div class="search-empty">输入关键词查找文章、项目或课程</div>
     </div>
 
     <div class="search-footer">
       <span>↑ ↓ 选择 · Enter 打开 · ESC 清空/关闭</span>
-      <span id="search-status"></span>
+      <span id="search-status" role="status"></span>
     </div>
   </div>
 </div>
@@ -41,6 +42,7 @@
 
     if (!backdrop || !input || !resultsEl) return;
 
+    let previousFocus = null;
     let indexData = null;
     let loadingPromise = null;
     let activeIdx = -1;
@@ -139,7 +141,7 @@
           });
         });
       } else {
-        resultsEl.innerHTML = '<div class="search-empty">输入关键词检索文章与在线项目</div>';
+        resultsEl.innerHTML = '<div class="search-empty">输入关键词查找文章、项目或课程</div>';
       }
       if (indexData) statusEl.textContent = `${indexData.length} 条索引`;
     }
@@ -153,6 +155,7 @@
       }
 
       const items = await ensureIndex();
+      if (input.value.trim() !== q) return;
       const terms = q
         .split(/\s+/)
         .map((t) => t.trim())
@@ -201,17 +204,16 @@
       }
 
       resultsEl.innerHTML = scored
-        .slice(0, 14)
         .map(({ item }, idx) => {
-          const isProject = item.type === 'project';
+          const label = { project: '项目', post: '文章', course: '课程' }[item.type];
           const targetAttr = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-          const metaText = isProject ? item.badge : item.date;
+          const metaText = item.badge ?? item.date;
           return `
             <a class="search-hit ${idx === 0 ? 'active' : ''}" href="${escapeHtml(item.url)}" data-hit-idx="${idx}"${targetAttr}>
               <div class="search-hit-head">
-                <span class="search-hit-kind">${isProject ? '[项目]' : '[文章]'}</span>
+                <span class="search-hit-kind">${label}</span>
                 <span class="search-hit-title">${highlightText(item.title, terms)}</span>
-                ${metaText ? `<span style="margin-left:auto;font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-faint);flex-shrink:0;">${escapeHtml(metaText)}</span>` : ''}
+                ${metaText ? `<span class="search-hit-meta">${escapeHtml(metaText)}</span>` : ''}
               </div>
               <p class="search-hit-snippet">${buildSnippet(item.content || '', terms)}</p>
             </a>
@@ -233,6 +235,7 @@
     }
 
     function openModal() {
+      previousFocus = document.activeElement;
       backdrop.classList.add('open');
       backdrop.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
@@ -245,6 +248,7 @@
       backdrop.classList.remove('open');
       backdrop.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      previousFocus?.focus();
     }
 
     openBtns.forEach((btn) => btn.addEventListener('click', openModal));
@@ -266,6 +270,7 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (document.querySelector('dialog[open]')) return;
       const isOpen = backdrop.classList.contains('open');
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -279,7 +284,15 @@
         return;
       }
 
-      if (!isOpen) return;
+      if (!isOpen || e.isComposing) return;
+      if (e.key === 'Tab') {
+        const focusable = [...backdrop.querySelectorAll('input, button:not([hidden]), a')];
+        const edge = e.shiftKey ? focusable[0] : focusable.at(-1);
+        if (document.activeElement === edge) {
+          e.preventDefault();
+          (e.shiftKey ? focusable.at(-1) : focusable[0]).focus();
+        }
+      }
 
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -297,10 +310,10 @@
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setActive(activeIdx - 1);
-      } else if (e.key === 'Enter' && activeIdx >= 0) {
+      } else if (e.key === 'Enter' && e.target === input && activeIdx >= 0) {
         const hit = resultsEl.querySelector(`.search-hit[data-hit-idx="${activeIdx}"]`);
         if (hit) {
-          saveRecent(input.value);
+          e.preventDefault();
           hit.click();
         }
       }

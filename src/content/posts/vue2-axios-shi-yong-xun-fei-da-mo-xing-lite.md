@@ -1,5 +1,6 @@
 ---
 title: "Vue2 + Axios 使用讯飞大模型实现图文对话"
+summary: "用 Koa2 做代理，搭配 Vue 2 和 Axios，把讯飞星火的图文对话接入网页。"
 date: 2025-05-06T14:37:12+08:00
 tags: ["前端", "AI"]
 published: true

@@ -1,26 +1,29 @@
 ---
 import type { ProjectItem } from '../data/projects';
-
+import Icon from './Icon.astro';
 interface Props {
   project: ProjectItem;
+  edition?: boolean;
 }
-
-const { project } = Astro.props;
+const { project, edition = false } = Astro.props;
+const Heading = edition ? 'h4' : 'h3';
+const title = edition ? project.name.split('｜').pop() : project.name;
 ---
-
 <li class="project-item">
-  <div class="project-item-head">
-    <a class="project-item-name" href={project.pagesUrl} target="_blank" rel="noopener noreferrer">
-      {project.name}
-    </a>
-    <span class="project-item-meta">{project.meta}</span>
-    {
-      project.repoUrl && (
-        <a class="project-item-repo" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-          源码 ↗
-        </a>
-      )
-    }
+  <div class="item-head">
+    {!edition && <span class:list={['pixel-icon', project.icon ?? 'books']} aria-hidden="true"></span>}
+    <div>
+      <Heading><a href={project.pagesUrl} target="_blank" rel="noopener noreferrer">{title}</a></Heading>
+      <small>{project.meta}</small>
+    </div>
   </div>
-  <p class="project-item-desc">{project.summary}</p>
+  <p>{project.summary}</p>
+  <div class="item-links">
+    <a class="more" href={project.pagesUrl} target="_blank" rel="noopener noreferrer">
+      {project.category === 'course' ? '在线阅读' : '访问项目'}<Icon name="arrow" size={16} />
+    </a>
+    {project.repoUrl && (
+      <a class="repo" href={project.repoUrl} target="_blank" rel="noopener noreferrer"><Icon name="code" size={15} />源码</a>
+    )}
+  </div>
 </li>

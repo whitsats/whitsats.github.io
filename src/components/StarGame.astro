@@ -1,0 +1,211 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="star-game" aria-labelledby="game-title" aria-describedby="instructions">
+  <header>
+    <strong id="game-title">小鸟接星星</strong>
+    <span class="score">★ <span id="points">0</span></span>
+    <span id="timer">20 秒</span>
+    <button type="button" id="pause-game" hidden>暂停</button>
+    <button type="button" id="close-game" aria-label="退出游戏"><Icon name="close" size={21} /></button>
+  </header>
+  <div class="field" tabindex="-1" role="group" aria-label="用左右方向键或触屏移动小鸟">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="bird" aria-hidden="true"></div>
+    <div class="message">
+      <h2 aria-live="polite">小鸟接星星</h2>
+      <p id="instructions">左右移动小鸟，看看 20 秒能接住几颗星。</p>
+      <button type="button" id="start-game" autofocus>开始游戏</button>
+    </div>
+  </div>
+  <footer><span>移动鼠标、拖动或按 ← →</span><span>最高分 <b id="record">0</b></span></footer>
+</dialog>
+
+<script>
+  const game = document.querySelector<HTMLDialogElement>('#star-game')!;
+  const field = game.querySelector<HTMLElement>('.field')!;
+  const bird = game.querySelector<HTMLElement>('.bird')!;
+  const sky = game.querySelector('.sky')!;
+  const message = game.querySelector<HTMLElement>('.message')!;
+  const start = game.querySelector<HTMLButtonElement>('#start-game')!;
+  const pause = game.querySelector<HTMLButtonElement>('#pause-game')!;
+  const points = game.querySelector('#points')!;
+  const timer = game.querySelector('#timer')!;
+  const record = game.querySelector('#record')!;
+  const key = 'wblog-star-record';
+  const duration = 20;
+  let state: 'ready' | 'playing' | 'paused' | 'over' = 'ready';
+  let frame = 0, previous = 0, elapsed = 0, nextStar = 0;
+  let score = 0, x = .5, direction = 0;
+  type Star = { node: HTMLElement; x: number; y: number; speed: number };
+  const stars: Star[] = [];
+
+  function showPanel(title: string, text: string, action: string) {
+    cancelAnimationFrame(frame);
+    direction = 0;
+    pause.hidden = true;
+    message.hidden = false;
+    message.querySelector('h2')!.textContent = title;
+    message.querySelector('p')!.textContent = text;
+    start.textContent = action;
+    start.focus();
+  }
+
+  function reset() {
+    stars.length = 0;
+    sky.replaceChildren();
+    elapsed = nextStar = score = direction = 0;
+    points.textContent = '0';
+    timer.textContent = duration + ' 秒';
+    move(.5);
+  }
+
+  function move(target: number) {
+    const edge = bird.offsetWidth / field.clientWidth / 2;
+    x = Math.max(edge, Math.min(1 - edge, target));
+    bird.style.left = x * 100 + '%';
+  }
+
+  function tick(now: number) {
+    const dt = Math.max(0, (now - previous) / 1000);
+    previous = now;
+    elapsed += dt;
+    timer.textContent = Math.max(0, Math.ceil(duration - elapsed)) + ' 秒';
+    if (elapsed >= duration) {
+      state = 'over';
+      const best = Math.max(score, Number(record.textContent) || 0);
+      record.textContent = String(best);
+      try { localStorage.setItem(key, String(best)); } catch {}
+      showPanel('接住了 ' + score + ' 颗星', '本机最高分 ' + best, '再玩一局');
+      return;
+    }
+    if (direction) move(x + direction * dt * .95);
+    if (elapsed >= nextStar && elapsed < duration - 1) {
+      const node = document.createElement('span');
+      const pos = nextStar === 0 ? .5 : .06 + Math.random() * .88;
+      node.style.left = pos * 100 + '%';
+      sky.append(node);
+      stars.push({ node, x: pos, y: -.04, speed: .55 + .16 * Math.random() + elapsed * .012 });
+      nextStar = elapsed + .72 - elapsed * .014;
+    }
+    const width = field.clientWidth, height = field.clientHeight;
+    const top = bird.offsetTop;
+    for (let i = stars.length - 1; i >= 0; i--) {
+      const star = stars[i];
+      star.y += dt * star.speed;
+      const y = star.y * height;
+      const caught = y >= top - 7 && y < top + bird.offsetHeight &&
+        Math.abs(star.x - x) * width < bird.offsetWidth / 2 + 7;
+      if (caught) {
+        points.textContent = String(++score);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          bird.animate([{ bottom: '12px' }, { bottom: '24px' }, { bottom: '12px' }], { duration: 175 });
+        }
+      }
+      if (caught || star.y > 1.06) {
+        star.node.remove();
+        stars.splice(i, 1);
+      } else {
+        star.node.style.transform = 'translate(-50%, ' + (y - 13) + 'px)';
+      }
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function suspend() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    showPanel('已暂停', '还剩 ' + Math.ceil(duration - elapsed) + ' 秒', '继续游戏');
+  }
+  document.querySelector('#play-stars')!.addEventListener('click', () => {
+    game.showModal();
+    state = 'ready';
+    reset();
+    try { record.textContent = localStorage.getItem(key) ?? '0'; } catch {}
+    showPanel('小鸟接星星', '左右移动小鸟，看看 20 秒能接住几颗星。', '开始游戏');
+  });
+  start.addEventListener('click', () => {
+    if (state !== 'paused') reset();
+    state = 'playing';
+    message.hidden = true;
+    pause.hidden = false;
+    field.focus({ preventScroll: true });
+    previous = performance.now();
+    frame = requestAnimationFrame(tick);
+  });
+  pause.addEventListener('click', suspend);
+  window.addEventListener('blur', suspend);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  game.querySelector('#close-game')!.addEventListener('click', () => game.close());
+  game.addEventListener('close', () => {
+    cancelAnimationFrame(frame);
+    state = 'ready';
+    stars.length = 0;
+    sky.replaceChildren();
+  });
+  game.addEventListener('keydown', (event) => {
+    if (state !== 'playing') return;
+    if (event.code === 'Space' && event.target === field) {
+      event.preventDefault();
+      suspend();
+    }
+    if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      direction = event.key === 'ArrowLeft' ? -1 : 1;
+    }
+  });
+  game.addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) direction = 0; });
+  function follow(event: PointerEvent) {
+    if (state !== 'playing') return;
+    const bounds = field.getBoundingClientRect();
+    move((event.clientX - bounds.left) / bounds.width);
+  }
+  field.addEventListener('pointerdown', follow);
+  field.addEventListener('pointermove', follow);
+</script>
+
+<style>
+  dialog {
+    background: #0d203d; color: #edf6ff; padding: 0; border: 1px solid #799fea66;
+    border-radius: 20px; overflow: hidden; width: min(760px,94vw);
+    box-shadow: 0 25px 75px #070e2766; font-variant-numeric: tabular-nums;
+  }
+  dialog::backdrop { background: #060f29ad; backdrop-filter: blur(4px); }
+  header, footer { display: flex; align-items: center; gap: 14px; padding: 9px 18px; font-size: .92rem; }
+  header strong { margin-right: auto; }
+  footer { justify-content: space-between; color: #cad8f0; font-size: .82rem; }
+  header button { padding: 4px; min-height: 35px; }
+  .score, #record, header button:hover { color: #ffdb71; }
+  .field {
+    position: relative; isolation: isolate; overflow: hidden; height: min(52dvh,380px);
+    background: linear-gradient(#0614334d,#04163791),url('/images/hills-night.webp') 83% center / cover;
+    touch-action: none; user-select: none; outline: none;
+  }
+  .sky { position: absolute; inset: 0; }
+  .sky :global(span) {
+    position: absolute; width: 27px; height: 27px; background: #ffda4f;
+    clip-path: polygon(50% 0,64% 33%,100% 38%,73% 62%,82% 100%,50% 80%,18% 100%,27% 62%,0 38%,36% 33%);
+  }
+  .bird {
+    position: absolute; width: 52px; height: 56px; bottom: 12px; transform: translateX(-50%);
+    background: url('/images/mark.svg#bird') right center / auto 100% no-repeat;
+    filter: drop-shadow(0 0 7px #9ffaff99);
+  }
+  .message {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; background: #04163477; padding: 12px; text-align: center;
+  }
+  .message h2 { color: #fff; font-size: clamp(1.6rem,4vw,2.35rem); }
+  .message p { font-size: .92rem; }
+  .message button { margin-top: 8px; background: #ffce58; color: #1d2845; font-weight: 700; border-radius: 10px; padding: 10px 24px; }
+  .message button:hover { background: #ffdf86; }
+  @media (max-width:520px) {
+    header, footer { padding-inline: 12px; gap: 8px; font-size: .82rem; }
+    footer { font-size: .72rem; }
+  }
+  @media (max-height:475px) {
+    .field { height: 60dvh; }
+    .message { gap: 4px; }
+    .message button { margin: 0; padding: 6px 18px; }
+  }
+</style>

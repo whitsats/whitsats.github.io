@@ -1,0 +1,21 @@
+<svg id="bird" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 66" fill="none" stroke="#172842" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <title>whitsats</title>
+  <style>#bird:target .letter{display:none}</style>
+  <g class="letter">
+  <path stroke="#ff9061" stroke-width="10" d="M6 27c3 13 7 24 11 24 5 0 9-17 12-17s8 17 12 16c5-1 9-16 10-26"/>
+  <path stroke="#ffe1ad" stroke-width="2.3" d="M4.5 26.5 7 35m17 1 2-3q3-4 6 0m16-3 1-7"/>
+  </g>
+  <path d="M69 53v7h-5m21-7v7h5" stroke="#ef8b3b" stroke-width="4"/>
+  <path fill="#fffbeb" d="M55 36c0-13 7-24 20-24s20 9 21 25l7 3c-2 10-13 16-27 16S54 50 55 36Z"/>
+  <path fill="#ffce63" stroke="none" d="M57 41q8 13 32 6l8-4 3-1c-3 9-14 13-27 11q-13-2-16-12"/>
+  <path fill="#ffbc42" d="M82 37q6 0 14 8-8 9-18 1c-4-4-2-9 4-9Z"/>
+  <path stroke="#fff8cd" stroke-width="2.6" d="m81 41 4 2"/>
+  <path stroke-width="5" d="M62 28v1m16-1v1"/>
+  <path fill="#ffb131" stroke-width="2.1" d="m65 34 5-3 5 3-5 5Z"/>
+  <path stroke="#ffac92" stroke-width="4" d="M60 35h1m19-1h2"/>
+  <path stroke-width="9" d="M55 29Q55 7 75 7t21 22"/>
+  <path stroke="#ff9948" stroke-width="4.4" d="M55 29Q55 7 75 7t21 22"/>
+  <rect x="50" y="23" width="8" height="16" rx="4" fill="#ff963f"/>
+  <rect x="88" y="21" width="14" height="19" rx="6.5" fill="#ff963f"/>
+  <path stroke="#ffdd97" stroke-width="2.6" d="M92 30v-2q0-3 3-3"/>
+</svg>

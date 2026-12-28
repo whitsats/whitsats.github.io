@@ -1,5 +1,6 @@
 ---
-title: "Spring Boot 极简核心讲义 (基于 IntelliJ IDEA 实战)"
+title: "Spring Boot 核心讲义：用 IntelliJ IDEA 实现注册接口"
+summary: "从新建工程到调试注册接口，理解一次请求怎样经过控制层、业务层和数据层。"
 date: 2026-06-11T17:25:55+08:00
 tags: ["后端", "Java"]
 published: true

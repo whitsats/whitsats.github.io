@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import { SITE } from '../config';
 import Header from '../components/Header.astro';
@@ -35,24 +36,19 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" type="image/png" href="/images/avatar.png?v=2" />
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/images/avatar.png?v=2" />
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/atom.xml" />
+    <link rel="alternate" type="application/atom+xml" title={SITE.title} href="/atom.xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
-    />
-
     <script is:inline>
       (function () {
-        const stored = localStorage.getItem('wblog-theme');
+        let stored;
+        try { stored = localStorage.getItem('wblog-theme'); } catch {}
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const theme = stored || (prefersDark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
@@ -76,8 +72,9 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
     }
   </head>
   <body>
+    <a class="skip" href="#main">跳到正文</a>
     <Header />
-    <main class="site-main">
+    <main id="main" class="site-main">
       <div class="wrap">
         <slot />
       </div>

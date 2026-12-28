@@ -4,11 +4,12 @@
 
 ## 日常写作流程
 
-1. 在 `src/content/posts/` 下新建 `<slug>.md`（文章最终 URL 为 `/post/<slug>/`）：
+1. 在 `src/content/posts/` 下新建 `<slug>.md`，文章地址为 `/post/<slug>/`。
 
 ```markdown
 ---
 title: "文章标题"
+summary: "文章列表和搜索结果中的简短介绍"
 date: 2026-12-14T10:30:00+08:00
 tags: ["AI Agent", "工程实践"]
 published: true
@@ -24,8 +25,14 @@ pinned: false
 ```
 
 2. 文章配图放到 `public/post-images/`，Markdown 中使用 `/post-images/xxx.png` 引用。
-3. 如需增删「项目导航」页中的 GitHub Pages 卡片，编辑 `src/data/projects.ts`。
-4. 提交并推送到 `main` 分支，GitHub Actions 将在约 1 分钟内自动完成构建与发布。
+3. `pinned` 控制置顶。`unlisted` 文章可以通过原链接阅读，公开列表、搜索、订阅和站点地图都会跳过它。仅在本地保存的草稿请使用 `published: false`。
+4. 本地预览确认后，推送到 `main` 分支会触发 GitHub Actions 构建和发布。
+
+## 维护首页和导航
+
+- 在 `src/data/projects.ts` 维护项目和课程。`interactive` 和 `game` 分别对应游戏与互动、汉化与移植，`course` 纳入课程页。搜索会读取同一份数据。
+- `icon` 选择项目图标，`edition` 标注汉化或移植版本，`feature` 用于首页推荐。
+- `public/images/mark.svg` 包含手写 w 和小鸟。首页星星按钮会打开 `src/components/StarGame.astro` 中的小游戏。
 
 ## 本地开发命令
 

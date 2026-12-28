@@ -1,72 +1,62 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { PROJECT_CATEGORIES, PROJECTS } from '../data/projects';
+import Icon from '../components/Icon.astro';
+import { PROJECT_CATEGORIES, projects } from '../data/projects';
 
-const counts = {
-  all: PROJECTS.length,
-  game: PROJECTS.filter((p) => p.category === 'game').length,
-  course: PROJECTS.filter((p) => p.category === 'course').length,
-  interactive: PROJECTS.filter((p) => p.category === 'interactive').length,
-};
+const groups = PROJECT_CATEGORIES.filter(cat => cat.id !== 'course').map(cat => ({
+  ...cat, items: projects.filter(project => project.category === cat.id),
+}));
 ---
-
-<BaseLayout title="项目" description={`whitsats 发布的 ${PROJECTS.length} 个 GitHub Pages 在线项目：游戏汉化与跨端移植、教材与讲义站、互动专题。`}>
+<BaseLayout title="项目" description="在线小游戏、互动地图、游戏汉化补丁和移植工程。">
   <header class="page-head">
-    <h1 class="page-title">项目</h1>
-    <p class="page-desc">共 {PROJECTS.length} 个在线项目与专题站点。</p>
+    <h1>项目</h1>
+    <a href="/courses/" class="more">查看课程与讲义<Icon name="arrow" size={16} /></a>
   </header>
-
-  <div class="filter-links" role="tablist" aria-label="按分类筛选项目">
-    <button type="button" class="filter-link active" data-filter="all" role="tab" aria-selected="true">
-      全部 ({counts.all})
-    </button>
-    {
-      PROJECT_CATEGORIES.map((cat) => (
-        <button type="button" class="filter-link" data-filter={cat.id} role="tab" aria-selected="false">
-          {cat.label} ({counts[cat.id]})
-        </button>
-      ))
-    }
-  </div>
-
-  {
-    PROJECT_CATEGORIES.map((cat) => {
-      const items = PROJECTS.filter((p) => p.category === cat.id);
-      return (
-        <section class="project-group" data-cat-section={cat.id}>
-          <h2 class="project-group-title">{cat.label}</h2>
-          <p class="project-group-sub">{cat.subtitle}</p>
-          <ul class="project-list">
-            {items.map((project) => (
-              <ProjectCard project={project} />
-            ))}
-          </ul>
-        </section>
-      );
-    })
-  }
+  <nav class="filters" aria-label="筛选项目">
+    <a href="/projects/" data-filter="all" aria-current="true">全部 <span>{projects.length}</span></a>
+    {groups.map(group => <a href={`#${group.id}`} data-filter={group.id}>{group.label} <span>{group.items.length}</span></a>)}
+  </nav>
+  {groups.map(group => (
+    <section class="collection" data-category={group.id}>
+      <h2>{group.label}</h2>
+      <p>{group.subtitle}</p>
+      {group.id === 'game' ? (
+        Array.from(new Set(group.items.map(p => p.edition))).map(name => {
+          const items = group.items.filter(p => p.edition === name);
+          const promo = items.find(p => p.id === 'is-pure-promo');
+          return (
+            <div class="edition">
+              <div class="edition-title">
+                <h3><span class:list={['pixel-icon', items[0].icon ?? 'pad']} aria-hidden="true"></span>{name || group.label}</h3>
+                {promo && <a class="more" href={promo.pagesUrl} target="_blank" rel="noopener noreferrer">
+                  汉化与移植专题<Icon name="external" size={16} />
+                </a>}
+              </div>
+              <ul class="edition-grid">
+                {items.filter(p => p !== promo).map(project => <ProjectCard project={project} edition />)}
+              </ul>
+            </div>
+          );
+        })
+      ) : (
+        <ul class="project-list">
+          {group.items.map(project => <ProjectCard project={project} />)}
+        </ul>
+      )}
+    </section>
+  ))}
 </BaseLayout>
-
-<script is:inline>
-  (function () {
-    const tabs = Array.from(document.querySelectorAll('[data-filter]'));
-    const sections = Array.from(document.querySelectorAll('[data-cat-section]'));
-    if (!tabs.length || !sections.length) return;
-
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const filter = tab.getAttribute('data-filter') || 'all';
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle('active', active);
-          t.setAttribute('aria-selected', String(active));
-        });
-        sections.forEach((sec) => {
-          const cat = sec.getAttribute('data-cat-section');
-          sec.hidden = filter !== 'all' && cat !== filter;
-        });
-      });
+<script>
+  const filters = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-filter]'));
+  const groups = document.querySelectorAll<HTMLElement>('[data-category]');
+  function updateFilter() {
+    const selected = filters.find(a => a.dataset.filter === location.hash.slice(1)) ?? filters[0];
+    filters.forEach(a => a === selected ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    groups.forEach(section => {
+      section.hidden = selected.dataset.filter !== 'all' && section.dataset.category !== selected.dataset.filter;
     });
-  })();
+  }
+  window.addEventListener('hashchange', updateFilter);
+  updateFilter();
 </script>

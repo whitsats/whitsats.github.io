@@ -1,5 +1,6 @@
 ---
-title: "完全免费的 AI 辅助编码 Agent：Freebuff 架构解析、多端形态与工程落地指南"
+title: "AI 编码助手 Freebuff 的架构与多端实践"
+summary: "梳理 Freebuff 的多智能体协作机制、模型选择和命令行使用方法。"
 date: 2026-08-28T14:32:14+08:00
 tags: ["AI Agent", "工具"]
 published: true

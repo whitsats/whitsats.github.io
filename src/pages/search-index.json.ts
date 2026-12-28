@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { PROJECTS } from '../data/projects';
+import { PROJECTS, PROJECT_CATEGORIES } from '../data/projects';
 import { formatDate, getPublicPosts, postSlug, stripMarkdown } from '../utils/posts';
 
 export const GET: APIRoute = async () => {
@@ -11,16 +11,16 @@ export const GET: APIRoute = async () => {
     url: `/post/${postSlug(post)}/`,
     date: formatDate(post.data.date),
     tags: post.data.tags,
-    content: stripMarkdown(post.body ?? ''),
+    content: [post.data.summary, stripMarkdown(post.body ?? '')].filter(Boolean).join(' '),
     external: false,
   }));
 
   const projectEntries = PROJECTS.map((project) => ({
-    type: 'project',
+    type: project.category === 'course' ? 'course' : 'project',
     title: project.name,
     url: project.pagesUrl,
     badge: project.meta,
-    tags: [project.id, project.meta],
+    tags: [project.id, project.meta, PROJECT_CATEGORIES.find(cat => cat.id === project.category)?.label],
     content: project.summary,
     external: true,
   }));
