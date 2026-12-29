@@ -4,7 +4,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { courses } from '../data/projects';
 import { getChronologicalPublicPosts, postSlug } from '../utils/posts';
 
-const articles = (await getChronologicalPublicPosts()).filter(post => post.data.tags.some(tag => ['前端', '后端', '笔记仓库'].includes(tag)));
+const articles = (await getChronologicalPublicPosts()).filter(post => post.data.tags.some(tag => ['前端', '后端', '笔记仓库', 'AI', 'AI Agent'].includes(tag)));
 const jobIds = new Set(['Project-models', 'teaching-materials']);
 const sections = [
   {

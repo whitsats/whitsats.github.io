@@ -37,12 +37,14 @@ import Icon from './Icon.astro';
   let state: 'ready' | 'playing' | 'paused' | 'over' = 'ready';
   let frame = 0, previous = 0, elapsed = 0, nextStar = 0;
   let score = 0, x = .5, direction = 0;
+  const keys = new Set<string>();
   type Star = { node: HTMLElement; x: number; y: number; speed: number };
   const stars: Star[] = [];
 
   function showPanel(title: string, text: string, action: string) {
     cancelAnimationFrame(frame);
     direction = 0;
+    keys.clear();
     pause.hidden = true;
     message.hidden = false;
     message.querySelector('h2')!.textContent = title;
@@ -54,6 +56,7 @@ import Icon from './Icon.astro';
   function reset() {
     stars.length = 0;
     sky.replaceChildren();
+    keys.clear();
     elapsed = nextStar = score = direction = 0;
     points.textContent = '0';
     timer.textContent = duration + ' 秒';
@@ -67,7 +70,7 @@ import Icon from './Icon.astro';
   }
 
   function tick(now: number) {
-    const dt = Math.max(0, (now - previous) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (now - previous) / 1000));
     previous = now;
     elapsed += dt;
     timer.textContent = Math.max(0, Math.ceil(duration - elapsed)) + ' 秒';
@@ -140,6 +143,8 @@ import Icon from './Icon.astro';
   game.addEventListener('close', () => {
     cancelAnimationFrame(frame);
     state = 'ready';
+    direction = 0;
+    keys.clear();
     stars.length = 0;
     sky.replaceChildren();
   });
@@ -149,12 +154,17 @@ import Icon from './Icon.astro';
       event.preventDefault();
       suspend();
     }
-    if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
+      keys.add(event.key);
       direction = event.key === 'ArrowLeft' ? -1 : 1;
     }
   });
-  game.addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) direction = 0; });
+  game.addEventListener('keyup', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    keys.delete(e.key);
+    direction = keys.has('ArrowLeft') ? -1 : keys.has('ArrowRight') ? 1 : 0;
+  });
   function follow(event: PointerEvent) {
     if (state !== 'playing') return;
     const bounds = field.getBoundingClientRect();
