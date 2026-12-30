@@ -15,7 +15,7 @@ export interface ProjectItem {
   pagesUrl: string;
   repoUrl?: string;
   edition?: string;
-  icon?: 'swords' | 'coast' | 'rift' | 'console' | 'map' | 'pad' | 'letter' | 'laptop' | 'case' | 'robot' | 'checklist' | 'graph';
+  icon?: 'orbit' | 'swords' | 'coast' | 'rift' | 'console' | 'map' | 'pad' | 'letter' | 'laptop' | 'case' | 'robot' | 'checklist' | 'graph';
   feature?: { title: string; subtitle: string };
 }
 
@@ -23,7 +23,7 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = [
   {
     id: 'interactive',
     label: '游戏与互动',
-    subtitle: '在浏览器里玩一局，去山海间散步，或沿着地图回看历史。',
+    subtitle: '在浏览器里玩一局，去山海间散步，飞进代码星系，或沿着地图回看历史。',
   },
   {
     id: 'game',
@@ -169,6 +169,17 @@ export const PROJECTS: ProjectItem[] = [
   },
 
   // 互动专题与小游戏
+  {
+    id: 'github-galaxy',
+    icon: 'orbit',
+    feature: { title: '星码漫游 · CodeOrbit', subtitle: '在 3D 星系里逛 GitHub 仓库' },
+    name: '星码漫游 · CodeOrbit｜3D 代码星系',
+    category: 'interactive',
+    meta: 'Three.js · 浏览器即玩',
+    summary: '输入任意 GitHub 用户名，和 W 帽小鸟一起着陆仓库星球、逛档案馆与时间河流，拍明信片留念。',
+    pagesUrl: 'https://whitsats.github.io/github-galaxy/',
+    repoUrl: 'https://github.com/whitsats/github-galaxy',
+  },
   {
     id: 'skill-draft-brawl',
     icon: 'swords',

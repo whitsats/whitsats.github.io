@@ -203,6 +203,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .coast { background-position: right top; }
 .rift { background-position: left bottom; }
 .console { background-position: right bottom; }
+.pixel-icon.orbit { background: url('/images/icon-orbit.webp') center / cover no-repeat; }
 .pixel-icon:is(.map, .pad, .letter, .robot, .checklist, .graph, .laptop, .case, .books) {
   background-image: url('/images/catalog.webp');
   background-size: 300% 300%;
