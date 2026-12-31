@@ -29,7 +29,7 @@
   </div>
 </div>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
   (function () {
     const RECENT_KEY = 'wblog-recent-searches';
     const backdrop = document.getElementById('search-backdrop');
@@ -41,6 +41,12 @@
     const openBtns = document.querySelectorAll('#open-search-btn, [data-open-search]');
 
     if (!backdrop || !input || !resultsEl) return;
+
+    const controller = new AbortController();
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort();
+      clearTimeout(debounceTimer);
+    }, { once: true });
 
     let previousFocus = null;
     let indexData = null;
@@ -317,6 +323,6 @@
           hit.click();
         }
       }
-    });
+    }, { signal: controller.signal });
   })();
 </script>

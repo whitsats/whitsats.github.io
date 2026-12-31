@@ -1,10 +1,12 @@
 ---
 import '@fontsource-variable/plus-jakarta-sans';
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import { SITE } from '../config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
+import MusicPlayer from '../components/MusicPlayer.astro';
 
 interface Props {
   title?: string;
@@ -25,10 +27,11 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter fallback="swap" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="algolia-site-verification" content={SITE.algoliaSiteVerification} />
@@ -51,6 +54,9 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         const theme = stored || (prefersDark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
+        document.addEventListener('astro:before-swap', (event) => {
+          event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+        });
       })();
     </script>
 
@@ -79,6 +85,7 @@ const canonicalUrl = new URL(canonicalPath, SITE.url).href;
       </div>
     </main>
     <Footer />
+    <MusicPlayer />
     <SearchModal />
   </body>
 </html>

@@ -35,6 +35,14 @@ pinned: false
 - 页头和浏览器图标共用 `public/images/mark.svg` 中的手写 w 和小鸟。更换图案时同步导出 `public/favicon.ico` 和 `public/apple-touch-icon.png`。
 - 「关于我」的 `public/images/bird_sticker.png` 与 GitHub Profile 仓库的 `assets/bird_sticker.png` 使用同一张原图。首页星星按钮会打开 `src/components/StarGame.astro` 中的小游戏。
 
+## 背景音乐
+
+点击页面右下角的小耳机展开播放器。点击播放或选曲后才加载音频，按歌单顺序循环。收起面板或站内切页时音乐会继续播放。刷新页面后保留音量，需要重新点击播放。
+
+- 默认的《风过山丘》和《月下溪流》由 Sound 生成，经剪辑、响度调整后导出为 MP3。
+- 新增曲目时，把可公开使用的 MP3 放在 `public/music/`，在 `src/data/music.ts` 的 `tracks` 数组里添加一项，例如 `{ title: '午后', src: '/music/afternoon.mp3' }`。
+- 可选的 `subtitle` 显示在曲名下方，`scene` 选择白天（`day`）或夜晚（`night`）封面，`seconds` 用于加载前显示时长。将 `tracks` 设为空数组可隐藏播放器。
+
 ## 本地开发命令
 
 ```bash

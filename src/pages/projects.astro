@@ -51,21 +51,27 @@ const totalCards = groups.reduce((sum, group) => sum + group.count, 0);
   ))}
 </BaseLayout>
 <script>
-  const filters = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-filter]'));
-  const groups = document.querySelectorAll<HTMLElement>('[data-category]');
-  function updateFilter() {
-    const selected = filters.find(a => a.dataset.filter === location.hash.slice(1)) ?? filters[0];
-    filters.forEach(a => a === selected ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    groups.forEach(section => {
-      section.hidden = selected.dataset.filter !== 'all' && section.dataset.category !== selected.dataset.filter;
+  import { onPage } from '../utils/onPage';
+
+  onPage('.filters', (nav, signal) => {
+    const filters = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-filter]'));
+    const groups = document.querySelectorAll<HTMLElement>('[data-category]');
+    function updateFilter() {
+      const selected = filters.find(a => a.dataset.filter === location.hash.slice(1)) ?? filters[0];
+      filters.forEach(a => a === selected ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+      groups.forEach(section => {
+        section.hidden = selected.dataset.filter !== 'all' && section.dataset.category !== selected.dataset.filter;
+      });
+    }
+    filters[0]?.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash) history.replaceState(history.state, '', location.pathname);
+      updateFilter();
     });
-  }
-  filters[0]?.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (location.hash) history.replaceState(null, '', location.pathname);
+    // ClientRouter updates fragments with the History API.
+    window.addEventListener('popstate', updateFilter, { signal });
+    window.addEventListener('hashchange', updateFilter, { signal });
     updateFilter();
   });
-  window.addEventListener('hashchange', updateFilter);
-  updateFilter();
 </script>

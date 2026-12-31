@@ -44,30 +44,34 @@ function active(href: string) {
 </header>
 
 <script>
-  const theme = document.querySelector('#theme-toggle-btn')!;
-  const menu = document.querySelector('#mobile-menu-btn')!;
-  const nav = document.querySelector('#navigation')!;
-  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
-    document.querySelector('.open-search kbd')!.textContent = '⌘ K';
-  }
-  theme.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('wblog-theme', next); } catch {}
-    window.dispatchEvent(new CustomEvent('wblog-theme-change', { detail: { theme: next } }));
-  });
-  function setOpen(open: boolean) {
-    nav.classList.toggle('open', open);
-    menu.setAttribute('aria-expanded', String(open));
-  }
-  menu.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target as Node) && !nav.contains(e.target as Node)) setOpen(false);
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && nav.classList.contains('open')) {
-      setOpen(false);
-      (menu as HTMLButtonElement).focus();
+  import { onPage } from '../utils/onPage';
+
+  onPage('.site-header', (header, signal) => {
+    const theme = header.querySelector('#theme-toggle-btn')!;
+    const menu = header.querySelector('#mobile-menu-btn')!;
+    const nav = header.querySelector('#navigation')!;
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+      header.querySelector('.open-search kbd')!.textContent = '⌘ K';
     }
+    theme.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('wblog-theme', next); } catch {}
+      window.dispatchEvent(new CustomEvent('wblog-theme-change', { detail: { theme: next } }));
+    });
+    function setOpen(open: boolean) {
+      nav.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+    }
+    menu.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    document.addEventListener('click', e => {
+      if (!menu.contains(e.target as Node) && !nav.contains(e.target as Node)) setOpen(false);
+    }, { signal });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        setOpen(false);
+        (menu as HTMLButtonElement).focus();
+      }
+    }, { signal });
   });
 </script>
