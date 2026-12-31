@@ -9,7 +9,7 @@ pinned: false
 isPage: true
 ---
 
-你好，我是 **whitsats**。我喜欢写代码，也喜欢折腾主机和掌机。以前总爱开玩笑说，自己的目标是“全机制霸”。
+你好，我是 **whitsats**。我喜欢写代码，也喜欢折腾主机和掌机。以前总爱开玩笑说，自己的目标是“<button type="button" data-open-shelf aria-haspopup="dialog">全机制霸</button>”。
 
 ## 从玩游戏到做游戏
 

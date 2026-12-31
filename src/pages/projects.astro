@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import EditionHeading from '../components/EditionHeading.astro';
 import Icon from '../components/Icon.astro';
 import { PROJECT_CATEGORIES, projects } from '../data/projects';
 
@@ -30,12 +31,11 @@ const totalCards = groups.reduce((sum, group) => sum + group.count, 0);
           const promo = items.find(p => p.id === 'is-pure-promo');
           return (
             <div class="edition">
-              <div class="edition-title">
-                <h3><span class:list={['pixel-icon', items[0].icon ?? 'pad']} aria-hidden="true"></span>{name || group.label}</h3>
+              <EditionHeading item={items[0]} name={name || group.label}>
                 {promo && <a class="more" href={promo.pagesUrl} target="_blank" rel="noopener noreferrer">
                   汉化与移植专题<Icon name="external" size={16} />
                 </a>}
-              </div>
+              </EditionHeading>
               <ul class="edition-grid">
                 {items.filter(p => p !== promo).map(project => <ProjectCard project={project} edition />)}
               </ul>

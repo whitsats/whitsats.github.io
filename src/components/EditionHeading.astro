@@ -1,0 +1,103 @@
+---
+import { SITE } from '../config';
+import type { ProjectItem } from '../data/projects';
+
+interface Props { item: ProjectItem; name: string }
+const { item, name } = Astro.props;
+const stories: Record<string, string[]> = {
+  console: [
+    '这行最多放得下十个字\n。',
+    '这行最多放下十个字。',
+    '删了一个“得”，\n救回来一颗句号。',
+  ],
+  pad: [
+    '把手柄按键都搬到\n手机屏幕上了。',
+    '按键齐了。\n怎么少了两行字幕？',
+    '……松开两个大拇指，\n字幕又回来了。',
+  ],
+  letter: [
+    '信封里掉出一张纸条。\n“这个坑还填吗？”',
+    '翻到背面，\n是好多年前的日期。',
+    '现在终于可以回信了。\n“填好了，来玩吧。”',
+  ],
+};
+const icon = item.icon ?? 'pad';
+const lines = stories[icon];
+const id = 'story-' + item.id;
+---
+
+<div class="edition-title">
+  <h3>
+    {lines ? (
+      <button type="button" class:list={['pixel-icon', icon]} aria-label={`听小鸟讲故事，${name}`}
+        title="听小鸟讲故事" aria-expanded="false" aria-controls={id} data-story></button>
+    ) : <span class:list={['pixel-icon', icon]} aria-hidden="true"></span>}
+    {name}
+  </h3>
+  <slot />
+</div>
+{lines && (
+  <button type="button" class="speech" id={id} hidden>
+    <img src={SITE.avatar} alt="" width="297" height="360" loading="lazy" />
+    <span aria-live="polite" aria-atomic="true">
+      {lines.map((line,index) => <span hidden={index !== 0}>{line}</span>)}
+    </span>
+    <b aria-hidden="true">A</b>
+  </button>
+)}
+
+<script>
+  import { onPage } from '../utils/onPage';
+
+  onPage('[data-category="game"]', section => {
+    for (const icon of section.querySelectorAll<HTMLButtonElement>('[data-story]')) {
+      const speech = document.getElementById(icon.getAttribute('aria-controls')!)!;
+      const lines = speech.querySelectorAll<HTMLElement>('span > span');
+      let page = 0;
+      function turn(next: number) {
+        page = next;
+        speech.hidden = page >= lines.length;
+        icon.setAttribute('aria-expanded', String(!speech.hidden));
+        if (speech.hidden) {
+          icon.focus({ preventScroll: true });
+          return;
+        }
+        lines.forEach((line, i) => line.hidden = i !== page);
+        speech.title = page === lines.length - 1 ? '结束对话' : '下一句';
+        speech.focus();
+      }
+      icon.addEventListener('click', () => turn(speech.hidden ? 0 : lines.length));
+      speech.addEventListener('click', () => turn(page + 1));
+      speech.addEventListener('keydown', e => {
+        if (e.key === 'Escape') turn(lines.length);
+        if (e.key.toLowerCase() === 'a' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) turn(page + 1);
+      });
+    }
+  });
+</script>
+
+<style>
+  button.pixel-icon { transition: transform .18s; }
+  button.pixel-icon:is(:hover,:focus-visible,[aria-expanded="true"]) { transform: rotate(-6deg) translateY(-2px); }
+  .speech {
+    position: relative; display: flex; align-items: center; gap: 18px; width: min(100%,400px);
+    min-height: 96px; margin: 2px 0 20px; padding: 12px 16px; text-align: left;
+    background: #fff7dc; border: 3px solid #162743; border-radius: 14px;
+    box-shadow: 0 3px #162743, inset 0 0 0 3px #ffce74; color: #162743;
+    font-weight: 600; line-height: 1.55; white-space: pre-line;
+  }
+  .speech::before {
+    content: ''; position: absolute; top: -9px; left: 15px; width: 14px; height: 14px;
+    background: #ffce74; border: solid #162743; border-width: 3px 0 0 3px; transform: rotate(45deg);
+  }
+  .speech img { width: 52px; }
+  .speech b {
+    flex: none; width: 30px; line-height: 29px; margin-left: auto; border-radius: 50%; text-align: center;
+    background: #c63f45; color: #fff; box-shadow: 0 3px #7c253c;
+  }
+  .speech:active b { transform: translateY(2px); box-shadow: 0 1px #7c253c; }
+  @media (max-width: 420px) {
+    .speech { font-size: .88rem; padding-inline: 12px; gap: 10px; }
+    .speech img { width: 40px; }
+  }
+</style>

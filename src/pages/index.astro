@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StarGame from '../components/StarGame.astro';
+import ConsoleShelf from '../components/ConsoleShelf.astro';
 import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../config';
@@ -25,9 +26,19 @@ const featured = projects.filter(p => p.feature).sort((a, b) => Number(a.categor
         <a class="button" href="/projects/"><Icon name="game" size={19} />探索项目</a>
       </div>
     </div>
+    <div class="welcome-scene">
+      <div class="welcome-art">
+        <button type="button" class="blue-heart" data-open-shelf aria-haspopup="dialog" aria-label="打开游戏机收藏架"></button>
+        <button type="button" class="book-stack">
+          <svg viewBox="0 0 64 44" aria-hidden="true"><use /></svg>
+          <span role="status">换台游戏机</span>
+        </button>
+      </div>
+    </div>
   </section>
 
   <StarGame />
+  <ConsoleShelf />
 
   <div class="home-columns">
     <section>

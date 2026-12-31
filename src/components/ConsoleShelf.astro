@@ -1,0 +1,198 @@
+---
+import { SITE } from '../config';
+import Icon from './Icon.astro';
+
+const consoles = [
+  { id: 'psp', name: 'PSP', line: '小小的记忆棒，装得下整个暑假。' },
+  { id: 'vita', name: 'PS Vita', line: '正面摸了半天没反应？翻过来，背面也能摸。' },
+  { id: 'ps4', name: 'PS4', line: '听这风扇的动静，下一幕肯定是大场面。' },
+  { id: 'ps5', name: 'PS5', line: '弓还没拉满，扳机先跟我的手指较上劲了。' },
+  { id: 'wii', name: 'Wii', line: '先套好腕带，电视是无辜的。' },
+  { id: 'nds', name: 'NDS', line: '上屏看路，下屏画图。等等，怎么还要吹气？' },
+  { id: 'lite', name: 'NDSL', line: '触控笔呢？刚刚还在手上……算了，用指甲。' },
+  { id: 'three', name: '3DS', line: '景深推到顶。对，就这个角度，头别动！' },
+  { id: 'switch', name: 'Switch', line: '咔哒。左边这只给你，咱俩来一局。' },
+  { id: 'retro', name: '开源掌机', line: '“这真是最后一台了。”这句话听着好耳熟。' },
+];
+---
+
+<dialog id="console-shelf" aria-labelledby="shelf-title">
+  <header>
+    <h2 id="shelf-title">全机制霸</h2>
+    <button type="button" class="trophy" aria-label="查看奖杯">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/images/consoles.svg#cup" /></svg>
+    </button>
+    <button type="button" class="exit" aria-label="关闭收藏架"><Icon name="close" size={22} /></button>
+  </header>
+  <div class="cabinet">
+    {consoles.map(({ id, name, line }) => (
+      <button type="button" class="device" aria-pressed="false" data-id={id} data-line={line}>
+        <svg viewBox="0 0 64 44" aria-hidden="true"><use href={`/images/consoles.svg#${id}`} /></svg>
+        <span>{name}</span>
+      </button>
+    ))}
+  </div>
+  <footer>
+    <img src={SITE.avatar} width="297" height="360" alt="" loading="lazy" />
+    <div role="status">
+      <strong>小鸟的收藏架</strong>
+      <p>挑一台放到首页的书上吧。再点一次就收回来。</p>
+    </div>
+  </footer>
+</dialog>
+
+<script>
+  import { onPage } from '../utils/onPage';
+
+  // Keep the choice across Astro page swaps even when storage is unavailable.
+  const key = 'wblog-books-console';
+  let saved: string | null = null;
+  try { saved = sessionStorage.getItem(key); } catch {}
+
+  onPage<HTMLDialogElement>('#console-shelf', shelf => {
+    const devices = Array.from(shelf.querySelectorAll<HTMLButtonElement>('.device'));
+    const books = document.querySelector<HTMLButtonElement>('.book-stack');
+    const heading = shelf.querySelector('footer strong')!;
+    const caption = shelf.querySelector('footer p')!;
+    const intro = heading.textContent;
+    const hint = caption.textContent;
+    let selected: HTMLButtonElement | undefined;
+
+    function display(device?: HTMLButtonElement) {
+      selected = device;
+      devices.forEach(item => item.setAttribute('aria-pressed', String(item === device)));
+      const name = device?.querySelector('span')?.textContent;
+      heading.textContent = name ?? intro;
+      caption.textContent = device?.dataset.line ?? hint;
+      if (!books) return;
+      books.toggleAttribute('data-filled', !!device);
+      const icon = books.querySelector('use')!;
+      if (device) icon.setAttribute('href', device.querySelector('use')!.getAttribute('href')!);
+      else icon.removeAttribute('href');
+      books.querySelector('span')!.textContent = name ? name + ' · 换一台' : '换台游戏机';
+    }
+
+    function choose(device?: HTMLButtonElement) {
+      display(device);
+      saved = device?.dataset.id ?? null;
+      try {
+        if (saved) sessionStorage.setItem(key, saved);
+        else sessionStorage.removeItem(key);
+      } catch {}
+    }
+
+    if (saved) display(devices.find(device => device.dataset.id === saved));
+
+    books?.addEventListener('click', () => {
+      choose(devices[selected ? devices.indexOf(selected) + 1 : 0]);
+      if (selected && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        books.querySelector('svg')!.animate(
+          [{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }],
+          { duration: 280, easing: 'ease-out' },
+        );
+      }
+    });
+    document.querySelector('[data-open-shelf]')?.addEventListener('click', () => {
+      display(selected);
+      shelf.showModal();
+      (selected ?? devices[0]).focus({ preventScroll: true });
+    });
+    devices.forEach(device => device.addEventListener('click', () => choose(device === selected ? undefined : device)));
+    shelf.querySelector('.trophy')!.addEventListener('click', () => {
+      heading.textContent = '成就未解锁';
+      caption.textContent = '咳，还差一台 Xbox。空位先拿来放奖杯了。';
+    });
+    shelf.querySelector('.exit')!.addEventListener('click', () => shelf.close());
+    shelf.addEventListener('click', e => { if (e.target === shelf) shelf.close(); });
+  });
+</script>
+
+<style>
+  :global(.prose [data-open-shelf]) {
+    text-decoration: underline dotted var(--ink-faint);
+    text-underline-offset: .25em;
+  }
+  :global(.prose [data-open-shelf]:hover) { color: var(--accent); }
+  dialog {
+    --night: #15253d;
+    padding: 0; width: min(94vw, 610px); max-width: none; max-height: 94dvh;
+    border: 3px solid var(--night); border-radius: 20px; color: var(--night);
+    background: #fff9e9; box-shadow: 0 6px 0 var(--night), 0 24px 76px #07122b80;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: #061533ad; backdrop-filter: blur(4px); }
+  header, footer { display: flex; align-items: center; }
+  header {
+    padding: 12px 16px 12px 24px;
+    background: #d5f4ff url('/images/hills.webp') left 60% / 160% auto no-repeat;
+  }
+  h2 { color: inherit; font-size: 1.38rem; letter-spacing: .04em; }
+  header button { width: 42px; height: 42px; border-radius: 50%; }
+  .trophy svg { width: 28px; transition: transform .2s; }
+  .exit { margin-left: auto; color: var(--night); background: #ffffffcf; }
+  .exit:hover { background: white; }
+  svg { fill: var(--night); shape-rendering: crispEdges; }
+  .exit svg { fill: none; shape-rendering: auto; }
+  .cabinet {
+    display: grid; grid-template-columns: repeat(5, minmax(0,1fr));
+    padding-inline: 6px; background: #aa6045; border-block: 3px solid var(--night);
+    box-shadow: inset 0 0 0 2px #f3af6e;
+  }
+  .device {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end;
+    min-height: clamp(94px, 22vw, 128px); gap: 5px; padding: 14px 0 0;
+    color: #462233; font-weight: 700; font-size: clamp(.73rem,2.65vw,.83rem);
+    background:
+      linear-gradient(0deg, #572b3a 27px, #c97d50 28px 30px, #9b5c47 30px 38px, transparent 38px),
+      linear-gradient(#321b34aa,transparent 38%),
+      repeating-linear-gradient(90deg,#4a2d4026 0 2px,transparent 2px 50%),
+      linear-gradient(#673b46,#8e5051 75%,#572b3a);
+  }
+  .device svg {
+    position: relative; width: 82%; max-width: 92px;
+    filter: drop-shadow(0 3px 0 #39193366);
+    transition: transform .2s;
+  }
+  .device span {
+    width: 100%; line-height: 25px; border-block: 1px solid #582939;
+    box-shadow: inset 0 2px #ffdc9a, inset 0 -3px #b16141;
+    background: #edaa67;
+  }
+  .device::before {
+    content: ''; position: absolute; inset: 0 0 27px;
+    background: radial-gradient(ellipse at 50% 100%,#ffce6f99, transparent 72%); opacity: 0;
+  }
+  .device:is(:hover,:focus-visible,[aria-pressed="true"])::before { opacity: 1; }
+  .device:focus-visible { z-index: 1; outline: 3px solid #fffac1; outline-offset: -4px; }
+  /* These values control the moving parts in the console SVGs. */
+  .device[aria-pressed="true"] { --spread: 20px; }
+  .device[aria-pressed="true"] span { color: #39212e; background: #ffe39a; }
+  @media (prefers-reduced-motion: no-preference) {
+    .device { --fan-time: .3s; }
+    .trophy:is(:hover,:focus-visible) svg { transform: rotate(12deg) scale(1.18); }
+    .device:is(:hover,:focus-visible) svg { transform: translateY(-4px); }
+    .device[aria-pressed="true"] { --power: 1; }
+  }
+  footer { gap: 16px; min-height: 108px; padding: 12px 24px; line-height: 1.55; }
+  footer img { width: 64px; flex: none; }
+  footer strong { font-size: 1.02rem; }
+  footer p { margin-top: 4px; font-size: .92rem; text-wrap: pretty; }
+  :global([data-theme='dark']) dialog { color: #edf6ff; background: #15253d; border-color: #39527b; }
+  :global([data-theme='dark']) header { background-image: url('/images/hills-night.webp'); }
+  @media (max-width: 520px) {
+    header { padding: 6px 10px 6px 16px; }
+    h2 { font-size: 1.15rem; }
+    .device svg { width: 91%; }
+    footer { gap: 10px; padding-inline: 14px; }
+    footer img { width: 48px; }
+    footer p { font-size: .85rem; }
+  }
+  @media (max-height: 475px) {
+    header { padding-block: 1px; }
+    .device { min-height: 26dvh; gap: 3px; padding-top: 2px; }
+    .device svg { max-width: min(20dvh, 92px); }
+    footer { min-height: 0; padding-block: 6px; }
+    footer img { width: 46px; }
+    footer p { margin: 0; }
+  }
+</style>

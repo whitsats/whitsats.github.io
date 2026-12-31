@@ -1,9 +1,97 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { formatDate, getChronologicalPublicPosts, postSlug } from '../utils/posts';
+
+const posts = (await getChronologicalPublicPosts()).reverse();
 ---
 <BaseLayout title="找不到页面" noindex>
   <section class="reading-page">
-    <header class="page-head"><h1>404 · 找不到这个页面</h1></header>
+    {posts.length > 0 && (
+      <button type="button" class="blow" hidden>
+        <span class="cartridge" aria-hidden="true">
+          <span class="sticker">404</span>
+          <i></i>
+        </span>
+        <span class="hint">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 8h11a3 3 0 1 0-3-3M5 12h14a3 3 0 1 0-3-3M2 16h11a3 3 0 1 1-3 3"/>
+          </svg>
+          <span>吹一吹卡带</span>
+        </span>
+      </button>
+    )}
+    <div class="found" aria-live="polite">
+      {posts.map(post => (
+        <a href={`/post/${postSlug(post)}/`} hidden>
+          <small>咦，读到了 {formatDate(post.data.date)} 的文章</small>
+          {post.data.title} <Icon name="arrow" />
+        </a>
+      ))}
+    </div>
+    <h1>404 · 找不到这个页面</h1>
     <p>可以回到 <a class="text-link" href="/">首页</a>，或 <button type="button" class="text-link" data-open-search>搜索文章和项目</button>。</p>
   </section>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../utils/onPage';
+
+  onPage<HTMLButtonElement>('.blow', button => {
+    const posts = document.querySelectorAll<HTMLAnchorElement>('.found a');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = -1;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (index >= 0) posts[index].hidden = true;
+      index = (index + 1) % posts.length;
+      posts[index].hidden = false;
+      button.querySelector('.sticker')!.textContent = String(index + 1).padStart(3, '0');
+      button.querySelector('.hint span')!.textContent = '再吹一次';
+      if (motion.matches) return;
+      button.querySelector('.cartridge')!.animate([
+        { rotate: '0deg' }, { rotate: '12deg', translate: '5px -7px' }, { rotate: '0deg' },
+      ], { duration: 430, easing: 'ease-out' });
+      button.querySelector('i')!.animate([
+        { translate: '0 0', opacity: 1 }, { translate: '48px -24px', opacity: 0 },
+      ], { duration: 540, easing: 'ease-out' });
+    });
+  });
+</script>
+
+<style>
+  .reading-page { text-align: center; margin-block: clamp(28px, 7vh, 84px); }
+  h1 { margin: 24px 0 10px; font-size: clamp(1.32rem,4vw,1.8rem); }
+  p { font-size: .94rem; }
+  .blow { padding: 16px 22px 8px; }
+  .cartridge {
+    display: block; position: relative; width: 176px; margin: 0 auto 32px; padding: 28px 12px 16px;
+    background: #8999df; border: 4px solid #192741; border-radius: 12px 12px 7px 7px;
+    box-shadow: inset 3px 4px #c4d6fe, inset -4px -6px #5865a0, 0 6px #192741;
+    transform: rotate(-7deg); transition: transform .2s;
+  }
+  .blow:is(:hover,:focus-visible) .cartridge { transform: rotate(-3deg) translateY(-3px); }
+  .cartridge::before, .cartridge::after { content: ''; position: absolute; }
+  .cartridge::before {
+    width: 52%; height: 4px; top: 8px; left: 24%;
+    background: #5366a9; box-shadow: 0 2px #bfceff,0 7px #5366a9,0 9px #bfceff;
+  }
+  .cartridge::after {
+    inset: 100% 18px auto; height: 16px; border: 4px solid #192741; border-radius: 0 0 4px 4px;
+    background: repeating-linear-gradient(90deg,#ffc557 0 6px,#604532 6px 9px);
+  }
+  .sticker {
+    display: flex; align-items: center; height: 73px; padding: 8px; border-radius: 6px;
+    border: 3px solid #27375f; font: 800 1.5rem var(--font-mono); color: #123663;
+    background: #b4e3ff url('/images/hills.webp') 67% center / cover;
+  }
+  :global([data-theme="dark"]) .sticker { color: #ffde82; background-image: url('/images/hills-night.webp'); }
+  .cartridge i {
+    position: absolute; right: 0; top: 0; width: 5px; height: 5px; opacity: 0;
+    background: #ffad38; box-shadow: 8px -12px #f49131, 19px 8px #75b4fe, 28px -8px #ffcf5a, -12px -9px #83e1d5;
+  }
+  .hint { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+  .found a { display: inline-block; margin-top: 10px; color: var(--accent); font-weight: 600; }
+  .found a:hover { text-decoration: underline; }
+  .found small { display: block; color: var(--ink-muted); font-weight: 400; }
+</style>

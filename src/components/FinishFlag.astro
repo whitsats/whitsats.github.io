@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="finish" data-finish={Astro.url.pathname} hidden>
+  <button type="button" aria-label="本篇通关" aria-pressed="false">
+    <img src="/images/finish-flag.svg" alt="" width="32" height="32" />
+    <span>本篇通关</span>
+  </button>
+  <a class="more" href="/archives/#memory" hidden>查看存档<Icon name="arrow" size={16} /></a>
+</div>
+
+<script>
+  import { onPage } from '../utils/onPage';
+  import { isCleared, markCleared } from '../utils/reading';
+
+  onPage('[data-finish]', (end, signal) => {
+    const path = end.dataset.finish!;
+    const flag = end.querySelector('button')!;
+    const link = end.querySelector('a')!;
+    function update() {
+      const cleared = isCleared(path);
+      flag.setAttribute('aria-pressed', String(cleared));
+      flag.title = cleared ? '撤下小旗' : '点亮通关旗';
+      link.hidden = !cleared;
+    }
+    flag.addEventListener('click', () => {
+      markCleared(path, !isCleared(path));
+      update();
+    });
+    window.addEventListener('storage', update, { signal });
+    update();
+    end.hidden = false;
+  });
+</script>
+
+<style>
+  .finish {
+    display: grid; grid-template-columns: 1fr 44px 1fr; align-items: center; gap: 8px;
+    margin: 32px 0 -32px;
+  }
+  button {
+    position: relative; grid-column: 2; display: grid; place-items: center;
+    height: 44px; font-size: .88rem; color: var(--ink); font-weight: 600;
+  }
+  button span { position: absolute; right: calc(100% + 8px); width: max-content; }
+  a { justify-self: start; min-height: 44px; }
+  button[aria-pressed="false"] span { display: none; }
+  [aria-pressed="false"]:not(:hover,:focus-visible) img { filter: grayscale(.8); opacity: .7; }
+  @media (prefers-reduced-motion: no-preference) {
+    [aria-pressed="true"] img { animation: raise .42s ease-out; }
+    @keyframes raise { 50% { transform: translateY(-9px) rotate(8deg); } }
+  }
+</style>

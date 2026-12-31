@@ -34,6 +34,13 @@ pinned: false
 - `icon` 选择项目图标，`edition` 标注汉化或移植版本，`feature` 用于首页推荐。
 - 页头和浏览器图标共用 `public/images/mark.svg` 中的手写 w 和小鸟。更换图案时同步导出 `public/favicon.ico` 和 `public/apple-touch-icon.png`。
 - 「关于我」的 `public/images/bird_sticker.png` 与 GitHub Profile 仓库的 `assets/bird_sticker.png` 使用同一张原图。首页星星按钮会打开 `src/components/StarGame.astro` 中的小游戏。
+- 点首页笔记本上的蓝心或「关于我」里的「全机制霸」打开收藏架。选中的机器会摆到首页书堆上，点书堆可轮换。当前标签页用 `sessionStorage` 记住选择。机型和台词在 `src/components/ConsoleShelf.astro`，像素图在 `public/images/consoles.svg`。
+
+## 博客彩蛋
+
+- 在公开文章末尾点击小旗标记通关，再点一次撤销。归档标题旁的软盘显示进度，「随机下一关」只在未通关的公开文章里选。标记按文章路径保存在当前浏览器的 `localStorage`，禁用存储时只在站内切页期间保留。
+- 「项目 → 汉化与移植」里的掌机、手柄和信封可以点，按 A 或点对话框翻页。小鸟的台词在 `src/components/EditionHeading.astro`。
+- 在 404 页面点卡带，从最早的公开文章开始翻阅。点击页脚的版权信息播放 `src/components/Credits.astro` 中的片尾字幕。
 
 ## 背景音乐
 

@@ -4,6 +4,8 @@ import { SITE } from '../../config';
 import Icon from '../../components/Icon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
+import ConsoleShelf from '../../components/ConsoleShelf.astro';
+import FinishFlag from '../../components/FinishFlag.astro';
 import {
   formatDate,
   getAllPublishedPosts,
@@ -90,6 +92,8 @@ const description = getExcerpt(post, 150);
         <Content />
       </div>
 
+      {!post.data.isPage && !post.data.unlisted && <FinishFlag />}
+
       {
         (prevPost || nextPost) && (
           <nav class="post-nav" aria-label="上下篇导航">
@@ -112,6 +116,8 @@ const description = getExcerpt(post, 150);
 
     {hasToc && <TableOfContents headings={headings} />}
   </div>
+
+  {post.id === 'about' && <ConsoleShelf />}
 
   <div class="lightbox" id="img-lightbox" role="dialog" aria-label="图片预览">
     <img src="" alt="" id="lightbox-img" />

@@ -16,11 +16,27 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
 ---
 
 <BaseLayout title="文章归档" description="按年份和标签浏览所有公开文章。">
-  <div class="reading-page">
+  <div class="reading-page" id="memory">
     <header class="page-head">
-      <h1>文章归档</h1>
+      <h1>文章归档<button type="button" class="card" title="读取记忆卡" aria-label="阅读记忆卡" aria-expanded="false" aria-controls="progress" hidden>
+        <svg width="28" height="28" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#172943" d="M2 1h17v2h2v2h2v17H1V1z"/>
+          <path fill="#5689ee" d="M3 3h15v1h2v2h1v14H3z"/>
+          <path fill="#cfe7f5" d="M6 3h11v6H6zM5 12h14v8H5z"/>
+          <path fill="#344774" d="M13 3h2v5h-2zM7 14h10v1H7zm0 3h6v1H7z"/>
+          <path fill="#ffba54" d="M5 11h14v2H5z"/>
+        </svg>
+      </button></h1>
       <a class="more" href="/tags/">按标签浏览<Icon name="arrow" size={16} /></a>
     </header>
+    <section id="progress" aria-label="阅读存档" hidden>
+      <div>
+        <h2>阅读存档 <span role="status"></span></h2>
+        <p></p>
+        <a>随机下一关<Icon name="arrow" size={16} /></a>
+      </div>
+      <button type="button" aria-label="收起记忆卡"><Icon name="close" size={21} /></button>
+    </section>
     <div class="tag-cloud">
       {tags.map(tag => <a href={`/tag/${tag.slug}/`}>{tag.name}<span>{tag.count}</span></a>)}
     </div>
@@ -33,6 +49,7 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
               <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date).slice(5)}</time>
               <span>{post.data.title}</span>
               <Icon name="arrow" size={17} />
+              <img class="flag" src="/images/finish-flag.svg" alt="" width="24" height="24" />
             </a></li>
           ))}
         </ul>
@@ -40,3 +57,78 @@ const years = Array.from(byYear.entries()).sort((a, b) => b[0] - a[0]);
     ))}
   </div>
 </BaseLayout>
+
+<script>
+  import { onPage } from '../utils/onPage';
+  import { isCleared } from '../utils/reading';
+
+  onPage('.reading-page#memory', (archive, signal) => {
+    const card = archive.querySelector<HTMLButtonElement>('.card')!;
+    const progress = archive.querySelector<HTMLElement>('#progress')!;
+    const next = progress.querySelector('a')!;
+    const posts = Array.from(archive.querySelectorAll<HTMLAnchorElement>('.year-block a'));
+    function load() {
+      const pending = posts.filter(post => {
+        const cleared = isCleared(post.pathname);
+        post.toggleAttribute('data-cleared', cleared);
+        post.querySelector('img')!.alt = cleared ? '已通关' : '未通关';
+        return !cleared;
+      });
+      progress.querySelector('span')!.textContent = (posts.length - pending.length) + ' / ' + posts.length;
+      progress.querySelector('p')!.textContent = pending.length
+        ? '点文章末尾的小旗，记下读完的篇目。'
+        : '全部通关！下次更新再见。';
+      next.hidden = !pending.length;
+      if (pending.length) next.href = pending[Math.floor(Math.random() * pending.length)].href;
+    }
+    function show(open: boolean) {
+      progress.hidden = !open;
+      card.setAttribute('aria-expanded', String(open));
+      archive.toggleAttribute('data-memory', open);
+      if (open) load();
+      const hash = open ? '#memory' : '';
+      if (hash !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
+    card.hidden = false;
+    card.addEventListener('click', () => show(progress.hidden));
+    progress.querySelector('button')!.addEventListener('click', () => {
+      show(false);
+      card.focus({ preventScroll: true });
+    });
+    window.addEventListener('storage', () => { if (!progress.hidden) load(); }, { signal });
+    if (location.hash === '#memory') show(true);
+  });
+</script>
+
+<style>
+  #memory { scroll-margin-top: 150px; }
+  .card { vertical-align: middle; margin: -.2em 0 0 4px; width: 40px; height: 44px; }
+  .card svg { transition: transform .18s; }
+  .card:is(:hover,:focus-visible,[aria-expanded="true"]) svg { transform: rotate(-10deg) scale(1.08); }
+  #progress {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    min-height: 162px; padding: 22px 26px; margin-bottom: 22px; border-radius: 18px;
+    color: #e7f2ff; background: #061b43 url('/images/hills-night.webp') center 60% / cover;
+  }
+  #progress h2 { display: flex; align-items: baseline; gap: 14px; color: #fff; }
+  #progress span { color: #ffdc76; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  #progress p { margin: 6px 0 16px; font-size: .9rem; }
+  #progress a {
+    display: inline-flex; align-items: center; gap: 8px; background: #ffce66;
+    color: #15253d; padding: 8px 14px; border-radius: 9px; font-size: .86rem; font-weight: 700;
+  }
+  #progress a:hover { background: #ffe299; }
+  #progress button { margin: -12px -14px 0 0; width: 40px; height: 40px; border-radius: 50%; background: #091f48bb; }
+  .flag, [data-memory] .year-block :global(svg) { display: none; }
+  [data-memory] .flag { display: block; }
+  [data-memory] a:not([data-cleared]) .flag { filter: grayscale(1); opacity: .42; }
+  :global([data-theme="dark"]) [data-memory] a:not([data-cleared]) .flag { filter: grayscale(1) brightness(2.5); }
+  @media (max-width: 600px) {
+    #progress {
+      padding: 18px; background-position: 70% center;
+      background-image: linear-gradient(90deg,#051638 15%,#06183c99 50%,transparent 85%), url('/images/hills-night.webp');
+    }
+    #progress p { max-width: 11em; }
+    .card { width: 32px; }
+  }
+</style>
