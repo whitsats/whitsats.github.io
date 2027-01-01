@@ -15,7 +15,7 @@ export interface ProjectItem {
   pagesUrl: string;
   repoUrl?: string;
   edition?: string;
-  icon?: 'orbit' | 'swords' | 'coast' | 'rift' | 'console' | 'map' | 'pad' | 'letter' | 'laptop' | 'case' | 'robot' | 'checklist' | 'graph';
+  icon?: 'dawnline' | 'orbit' | 'swords' | 'coast' | 'rift' | 'console' | 'map' | 'pad' | 'letter' | 'laptop' | 'case' | 'robot' | 'checklist' | 'graph';
   feature?: { title: string; subtitle: string };
 }
 
@@ -169,6 +169,17 @@ export const PROJECTS: ProjectItem[] = [
   },
 
   // 互动专题与小游戏
+  {
+    id: 'neon-nexus-last-bastion',
+    icon: 'dawnline',
+    feature: { title: '曙光防线', subtitle: '60 站铁道防线弹幕动作游戏' },
+    name: '曙光防线｜铁道防线弹幕防守',
+    category: 'interactive',
+    meta: '动作防守 · 浏览器即玩',
+    summary: '携手 4 位大模型吉祥物搭档守住黄昏站台，通过横移、完美闪避与主动派车打通 10 章 60 站与 3 站道岔试炼。',
+    pagesUrl: 'https://whitsats.github.io/neon-nexus-last-bastion/',
+    repoUrl: 'https://github.com/whitsats/neon-nexus-last-bastion',
+  },
   {
     id: 'github-galaxy',
     icon: 'orbit',

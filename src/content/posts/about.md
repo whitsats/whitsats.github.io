@@ -15,7 +15,7 @@ isPage: true
 
 给老游戏做汉化，有时最费心的是一句话该在哪里换行。GBA 的对话框就那么大，既要把意思讲清楚，也得让文字放得下。把 PS2 游戏搬到手机上，又要琢磨触屏怎么操作、声音和画面怎么对齐。这些折腾的过程都记在[汉化与移植项目](/projects/#game)里。
 
-我也做了几款可以直接在浏览器里玩的作品。想试试不同技能搭配，可以来一局[选技大乱斗](https://whitsats.github.io/skill-draft-brawl/)。想慢下来，就去[余白](https://whitsats.github.io/margin/)散散步，看看海岬的灯塔。想换个方式逛仓库，也可以去[星码漫游](https://whitsats.github.io/github-galaxy/)，和 W 帽小鸟一起拜访代码星球。
+我也做了几款可以直接在浏览器里玩的作品。想试试不同技能搭配，可以来一局[选技大乱斗](https://whitsats.github.io/skill-draft-brawl/)；想在黄昏站台打一局快节奏铁道防线，可以打开[曙光防线](https://whitsats.github.io/neon-nexus-last-bastion/)。想慢下来，就去[余白](https://whitsats.github.io/margin/)散散步，看看海岬的灯塔。想换个方式逛仓库，也可以去[星码漫游](https://whitsats.github.io/github-galaxy/)，和 W 帽小鸟一起拜访代码星球。
 
 ## 写代码，也写点别的
 
